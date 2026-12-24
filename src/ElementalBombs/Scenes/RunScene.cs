@@ -72,14 +72,14 @@ public sealed class RunScene : Scene
         Listen<BombDenied>(_ => Services.Audio.Play(SoundCue.Denied));
         Listen<ElementSelected>(_ => Services.Audio.Play(SoundCue.Select));
         Listen<BombExploded>(OnExploded);
-        Listen<BlockDestroyed>(gone => _effects.Burst(ArenaLayout.CenterOf(gone.Cell), SplinterColor(gone.Block), 12, 170f));
+        Listen<BlockDestroyed>(gone => _effects.Burst(ArenaLayout.CenterOf(gone.Cell), SplinterColor(gone.Block), 12, 170f, ParticleShape.Piece));
         Listen<CratePushed>(OnCratePushed);
         Listen<WaterChanged>(water => _effects.Burst(ArenaLayout.CenterOf(water.Cell), new Color(190, 232, 250), 4, 70f));
         Listen<OilIgnited>(oil => _effects.Burst(ArenaLayout.CenterOf(oil.Cell), new Color(255, 170, 60), 3, 90f));
         Listen<GeneratorPowered>(generator =>
         {
             Services.Audio.Play(SoundCue.Generator);
-            _effects.Burst(ArenaLayout.CenterOf(generator.Cell), ElementColors.Of(Element.Electric), 16, 150f);
+            _effects.Burst(ArenaLayout.CenterOf(generator.Cell), ElementColors.Of(Element.Electric), 16, 150f, ParticleShape.Sparkle);
         });
         Listen<DoorsOpened>(_ =>
         {
@@ -89,7 +89,7 @@ public sealed class RunScene : Scene
         Listen<ExitOpened>(exit =>
         {
             Services.Audio.Play(SoundCue.Open);
-            _effects.Burst(ArenaLayout.CenterOf(exit.Cell), Theme.Good, 24, 180f);
+            _effects.Burst(ArenaLayout.CenterOf(exit.Cell), Theme.Good, 24, 180f, ParticleShape.Sparkle);
             ShowBanner(Text.Get("run.exitOpen"), Theme.Good);
         });
         Listen<EnemyHeld>(held => Services.Audio.Play(SoundCue.Held, pitch: held.Effect == HitEffect.Frozen ? 0.4f : 0f));
@@ -245,7 +245,7 @@ public sealed class RunScene : Scene
 
     private static Color SplinterColor(Block block) => block switch
     {
-        Block.Crate => new Color(178, 126, 74),
+        Block.Crate => new Color(222, 164, 104),
         Block.IceBlock => new Color(178, 226, 246),
         Block.Flame => new Color(200, 200, 210),
         _ => new Color(150, 160, 180),
@@ -262,7 +262,7 @@ public sealed class RunScene : Scene
         Services.Audio.Play(isCombination ? SoundCue.Combination : CueOf(blast.Kind), pitch);
         _effects.Shake(isCombination ? 8f : 4f);
         var origin = ArenaLayout.CenterOf(blast.Origin);
-        _effects.Burst(origin, ElementColors.Of(blast.Kind), isCombination ? 30 : 14, isCombination ? 260f : 180f);
+        _effects.Burst(origin, ElementColors.Of(blast.Kind), isCombination ? 30 : 14, isCombination ? 260f : 180f, isCombination ? ParticleShape.Sparkle : ParticleShape.Ball);
 
         if (isCombination)
         {
@@ -302,7 +302,7 @@ public sealed class RunScene : Scene
         Services.Audio.Play(enemy.Cause == HarmCause.Drowned ? SoundCue.Splash : SoundCue.Defeated);
         var at = ArenaLayout.ToScreen(enemy.Position);
         var color = enemy.Cause is HarmCause.Drowned or HarmCause.Shattered ? new Color(178, 226, 246) : new Color(255, 214, 120);
-        _effects.Burst(at, color, 22, 190f);
+        _effects.Burst(at, color, 18, 190f, ParticleShape.Sparkle);
         if (enemy.Cause != HarmCause.Blast)
         {
             _effects.Float(at, Text.Get($"defeat.{enemy.Cause}"), color);

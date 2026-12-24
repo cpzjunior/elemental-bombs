@@ -14,9 +14,9 @@ public sealed record ArenaPalette(Color FloorA, Color FloorB, Color Wall, Color 
 {
     private static readonly ArenaPalette[] All =
     {
-        new(new Color(84, 82, 92), new Color(78, 76, 86), new Color(146, 132, 122), new Color(96, 84, 78)),
-        new(new Color(66, 84, 96), new Color(61, 78, 90), new Color(122, 148, 164), new Color(74, 94, 110)),
-        new(new Color(80, 74, 96), new Color(74, 68, 90), new Color(142, 126, 168), new Color(92, 78, 114)),
+        new(new Color(118, 168, 160), new Color(108, 158, 151), new Color(250, 194, 150), new Color(204, 134, 110)),
+        new(new Color(128, 146, 200), new Color(118, 136, 191), new Color(204, 226, 250), new Color(140, 168, 216)),
+        new(new Color(170, 134, 176), new Color(160, 124, 167), new Color(248, 198, 194), new Color(204, 136, 154)),
     };
 
     /// <summary>Palette of a part of the campaign (four stages each).</summary>
@@ -29,9 +29,10 @@ public static class ArenaArt
 {
     private const float Size = ArenaLayout.CellSize;
 
-    private static readonly Color Water = new(38, 92, 160);
-    private static readonly Color Ice = new(178, 226, 246);
-    private static readonly Color Metal = new(142, 152, 170);
+    private static readonly Color Water = new(74, 156, 224);
+    private static readonly Color Ice = new(200, 238, 252);
+    private static readonly Color Metal = new(172, 184, 208);
+    private static readonly Color Ink = new(62, 54, 78);
 
     /// <summary>Draws every floor tile, the exit and the start.</summary>
     /// <param name="renderer">Where to draw.</param>
@@ -67,48 +68,51 @@ public static class ArenaArt
         {
             case Floor.Water:
                 Fill(renderer, center, Size, Water);
-                pen.Line(-18f + wave, -10f, -2f + wave, -10f, 3f, new Color(96, 156, 214));
-                pen.Line(2f - wave, 10f, 18f - wave, 10f, 3f, new Color(96, 156, 214));
+                pen.Mouth(-10f + wave, -12f, 14f, 4f, 3f, new Color(170, 220, 250));
+                pen.Mouth(10f - wave, 8f, 14f, 4f, 3f, new Color(170, 220, 250));
                 break;
             case Floor.Ice:
                 Fill(renderer, center, Size, Water);
-                Fill(renderer, center, Size - 4f, Ice);
+                pen.RoundedRect(-27f, -27f, 54f, 54f, 9f, Ice);
                 DrawGlints(pen);
                 break;
             case Floor.Puddle:
-                pen.Circle(-6f, 3f, 17f, new Color(70, 132, 188) * 0.85f);
-                pen.Circle(9f, -4f, 14f, new Color(70, 132, 188) * 0.85f);
-                pen.Line(-10f + wave, 0f, 2f + wave, 0f, 2.5f, new Color(150, 200, 236));
+                pen.Ellipse(-3f, 3f, 23f, 17f, new Color(70, 140, 206));
+                pen.Ellipse(-3f, 2f, 20f, 14f, new Color(112, 184, 240));
+                pen.Circle(17f, -13f, 5f, new Color(112, 184, 240));
+                pen.Ellipse(-10f + wave * 0.4f, -3f, 6f, 2.4f, Color.White * 0.75f);
                 break;
             case Floor.Frost:
-                pen.Circle(-6f, 3f, 17f, Ice * 0.9f);
-                pen.Circle(9f, -4f, 14f, Ice * 0.9f);
+                pen.Ellipse(-3f, 3f, 23f, 17f, new Color(134, 196, 226));
+                pen.Ellipse(-3f, 2f, 20f, 14f, Ice);
                 DrawGlints(pen);
                 break;
             case Floor.Plate:
-                Fill(renderer, center, Size - 6f, Metal * 0.75f);
-                foreach (var x in new[] { -18f, 18f })
+                pen.RoundedRect(-25f, -25f, 50f, 50f, 9f, new Color(108, 118, 150));
+                pen.RoundedRect(-22f, -22f, 44f, 42f, 7f, Metal);
+                foreach (var x in new[] { -16f, 16f })
                 {
-                    pen.Circle(x, -18f, 2.5f, new Color(60, 66, 82));
-                    pen.Circle(x, 18f, 2.5f, new Color(60, 66, 82));
+                    pen.Circle(x, -16f, 2.6f, new Color(108, 118, 150));
+                    pen.Circle(x, 14f, 2.6f, new Color(108, 118, 150));
                 }
 
-                pen.Line(-14f, 6f, -4f, -6f, 3f, new Color(196, 178, 96));
-                pen.Line(4f, 6f, 14f, -6f, 3f, new Color(196, 178, 96));
+                pen.Stroke(3f, -9f, -4f, 0f, 3.6f, new Color(240, 196, 70));
+                pen.Stroke(-4f, 0f, 4f, -1f, 3.2f, new Color(240, 196, 70));
+                pen.Stroke(4f, -1f, -3f, 8f, 3.6f, new Color(240, 196, 70));
                 break;
             case Floor.Oil:
-                pen.Circle(0f, 0f, 22f, new Color(26, 22, 34));
-                pen.Circle(14f, 12f, 11f, new Color(26, 22, 34));
-                pen.Circle(-14f, -10f, 12f, new Color(26, 22, 34));
-                pen.Line(-8f, -8f, 4f, -12f, 3f, new Color(120, 86, 150));
-                pen.Line(-4f, -3f, 9f, -7f, 2f, new Color(76, 124, 140));
+                pen.Ellipse(0f, 2f, 24f, 18f, new Color(48, 38, 62));
+                pen.Circle(-15f, -11f, 7f, new Color(48, 38, 62));
+                pen.Circle(17f, 14f, 6f, new Color(48, 38, 62));
+                pen.Ellipse(-7f, -4f, 8f, 3f, new Color(196, 128, 214), -0.2f);
+                pen.Ellipse(4f, -6f, 4f, 2f, new Color(110, 190, 206), -0.1f);
                 break;
             case Floor.Planks:
                 Fill(renderer, center, Size, Water);
                 for (var i = 0; i < 3; i++)
                 {
-                    pen.Rect(-26f, -24f + i * 17f, 52f, 14f, new Color(150, 108, 66));
-                    pen.Line(-22f, -17f + i * 17f, 20f, -17f + i * 17f, 1.5f, new Color(108, 74, 44));
+                    pen.RoundedRect(-27f, -25f + i * 17f, 54f, 15f, 5f, new Color(140, 92, 60));
+                    pen.RoundedRect(-27f, -25f + i * 17f, 54f, 12f, 5f, new Color(214, 160, 106));
                 }
 
                 break;
@@ -147,73 +151,125 @@ public static class ArenaArt
         switch (block)
         {
             case Block.Wall:
-                Fill(renderer, center, Size, palette.WallSide);
-                pen.Rect(-28f, -28f, 56f, 44f, palette.Wall);
-                pen.Rect(-28f, -28f, 56f, 3f, Color.White * 0.16f);
+                pen.RoundedRect(-28f, -28f, 56f, 56f, 11f, palette.WallSide);
+                pen.RoundedRect(-28f, -28f, 56f, 46f, 11f, palette.Wall);
+                pen.RoundedRect(-20f, -23f, 24f, 6f, 3f, Color.White * 0.45f);
+                pen.Circle(10f, -20f, 3f, Color.White * 0.45f);
                 break;
             case Block.Crate:
-                pen.Rect(-25f, -25f, 50f, 50f, new Color(104, 70, 40));
-                pen.Rect(-22f, -22f, 44f, 44f, new Color(178, 126, 74));
-                pen.Line(-20f, -20f, 20f, 20f, 7f, new Color(138, 94, 54));
-                pen.Line(-20f, 20f, 20f, -20f, 7f, new Color(138, 94, 54));
-                pen.Rect(-22f, -22f, 44f, 6f, new Color(196, 146, 92));
-                pen.Rect(-22f, 16f, 44f, 6f, new Color(150, 104, 60));
+                pen.RoundedRect(-26f, -26f, 52f, 53f, 9f, new Color(132, 82, 56));
+                pen.RoundedRect(-23f, -23f, 46f, 45f, 7f, new Color(222, 164, 104));
+                pen.Stroke(-15f, -15f, 15f, 14f, 6f, new Color(186, 124, 76));
+                pen.Stroke(-15f, 14f, 15f, -15f, 6f, new Color(186, 124, 76));
+                pen.RoundedRect(-23f, -23f, 46f, 7f, 4f, new Color(244, 196, 136));
+                pen.RoundedRect(-23f, 15f, 46f, 7f, 4f, new Color(202, 142, 88));
+                foreach (var x in new[] { -19f, 19f })
+                {
+                    pen.Circle(x, -19.5f, 1.8f, new Color(132, 82, 56));
+                    pen.Circle(x, 18.5f, 1.8f, new Color(132, 82, 56));
+                }
+
                 break;
             case Block.IceBlock:
-                pen.Rect(-26f, -26f, 52f, 52f, new Color(104, 176, 214));
-                pen.Rect(-23f, -23f, 46f, 40f, Ice);
-                pen.Line(-14f, 6f, 4f, -14f, 5f, Color.White * 0.8f);
-                pen.Line(-2f, 10f, 12f, -6f, 3f, Color.White * 0.6f);
+                pen.RoundedRect(-26f, -26f, 52f, 53f, 12f, new Color(98, 172, 220));
+                pen.RoundedRect(-23f, -24f, 46f, 43f, 10f, Ice);
+                pen.Stroke(-13f, 0f, -2f, -14f, 5f, Color.White);
+                pen.Stroke(-6f, 8f, 1f, -1f, 3.4f, Color.White * 0.9f);
+                pen.Circle(13f, 9f, 3.4f, Color.White * 0.8f);
+                pen.Circle(15f, -13f, 2.2f, Color.White * 0.8f);
                 break;
             case Block.Metal:
-                pen.Rect(-27f, -27f, 54f, 54f, new Color(82, 90, 108));
-                pen.Rect(-24f, -24f, 48f, 44f, Metal);
-                pen.Rect(-24f, -4f, 48f, 5f, new Color(108, 118, 138));
-                foreach (var x in new[] { -18f, 18f })
+                pen.RoundedRect(-27f, -27f, 54f, 54f, 9f, new Color(92, 100, 132));
+                pen.RoundedRect(-24f, -24f, 48f, 44f, 7f, Metal);
+                pen.RoundedRect(-24f, -6f, 48f, 7f, 2f, new Color(130, 142, 174));
+                pen.RoundedRect(-14f, -20f, 20f, 5f, 2.5f, Color.White * 0.6f);
+                foreach (var x in new[] { -17f, 17f })
                 {
-                    pen.Circle(x, -17f, 3f, new Color(82, 90, 108));
-                    pen.Circle(x, 12f, 3f, new Color(82, 90, 108));
+                    pen.Circle(x, -14f, 3f, new Color(92, 100, 132));
+                    pen.Circle(x, 12f, 3f, new Color(92, 100, 132));
                 }
 
                 break;
             case Block.Generator:
-                var light = isPowered ? new Color(255, 230, 96) : new Color(92, 96, 112);
-                pen.Rect(-24f, -24f, 48f, 48f, new Color(58, 64, 84));
-                pen.Rect(-20f, 14f, 40f, 6f, new Color(196, 178, 96));
-                if (isPowered)
-                {
-                    pen.Circle(0f, -3f, 19f + MathF.Sin(time * 8f) * 2f, light * 0.35f);
-                }
-
-                pen.Circle(0f, -3f, 13f, new Color(34, 38, 52));
-                pen.Line(3f, -12f, -4f, -2f, 3.5f, light);
-                pen.Line(-4f, -2f, 4f, -3f, 3f, light);
-                pen.Line(4f, -3f, -3f, 6f, 3.5f, light);
+                DrawGenerator(pen, time, isPowered);
                 break;
             case Block.Door:
-                pen.Rect(-28f, -28f, 56f, 56f, new Color(48, 52, 68));
+                pen.RoundedRect(-28f, -28f, 56f, 56f, 9f, Ink);
                 for (var i = 0; i < 4; i++)
                 {
-                    pen.Rect(-22f + i * 12f, -26f, 7f, 52f, new Color(150, 116, 70));
+                    pen.RoundedRect(-24f + i * 12.5f, -25f, 10f, 50f, 5f, new Color(228, 168, 108));
                 }
 
-                pen.Rect(-28f, -5f, 56f, 9f, new Color(104, 80, 48));
-                pen.Circle(0f, 0f, 7f, new Color(255, 104, 90));
+                pen.RoundedRect(-28f, -6f, 56f, 11f, 4f, new Color(168, 112, 76));
+
+                // A padlock in the shape of a heart.
+                pen.Circle(-4f, -2f, 6f, new Color(255, 110, 130));
+                pen.Circle(4f, -2f, 6f, new Color(255, 110, 130));
+                pen.RotatedRect(0f, 2f, 10f, 10f, MathF.PI / 4f, new Color(255, 110, 130));
+                pen.Circle(-5f, -4f, 1.8f, Color.White * 0.8f);
                 break;
             case Block.Flame:
-                pen.Rect(-20f, 16f, 40f, 7f, new Color(70, 62, 66));
-                for (var i = 0; i < 3; i++)
-                {
-                    var sway = MathF.Sin(time * 7f + i * 2f) * 3f;
-                    var height = i == 1 ? 6f : 0f;
-                    pen.Circle(-12f + i * 12f, 6f, 12f, new Color(255, 96, 40) * 0.9f);
-                    pen.Circle(-12f + i * 12f + sway, -8f - height, 8f, new Color(255, 134, 48) * 0.9f);
-                    pen.Circle(-12f + i * 12f + sway * 1.5f, -18f - height, 4f, new Color(255, 190, 80) * 0.8f);
-                }
-
-                pen.Circle(0f, 7f, 8f, new Color(255, 232, 140));
+                pen.Ellipse(0f, 21f, 21f, 5f, Color.Black * 0.2f);
+                pen.Stroke(-14f, 21f, 14f, 15f, 7f, new Color(140, 90, 64));
+                pen.Stroke(-14f, 15f, 14f, 21f, 7f, new Color(172, 114, 80));
+                DrawFlame(pen, time, 1f);
                 break;
         }
+    }
+
+    /// <summary>A little machine that sleeps until electricity wakes it up.</summary>
+    private static void DrawGenerator(Pen pen, float time, bool isPowered)
+    {
+        var glass = isPowered ? new Color(255, 240, 150) : new Color(84, 90, 124);
+        if (isPowered)
+        {
+            pen.Circle(0f, 0f, 30f + MathF.Sin(time * 6f) * 2f, new Color(255, 230, 110) * 0.35f);
+        }
+
+        pen.RoundedRect(-25f, -24f, 50f, 50f, 12f, Ink);
+        pen.RoundedRect(-22f, -21f, 44f, 42f, 10f, new Color(150, 130, 214));
+        pen.RoundedRect(-17f, -8f, 34f, 22f, 9f, glass);
+
+        // The badge says what it needs.
+        var bolt = isPowered ? new Color(255, 240, 130) : new Color(240, 206, 90);
+        pen.Stroke(2f, -19f, -2.5f, -14f, 2.8f, bolt);
+        pen.Stroke(-2.5f, -14f, 2.5f, -14.5f, 2.4f, bolt);
+        pen.Stroke(2.5f, -14.5f, -2f, -9.5f, 2.8f, bolt);
+
+        foreach (var side in new[] { -1f, 1f })
+        {
+            if (isPowered)
+            {
+                pen.Ellipse(side * 8f, 1.5f, 2.6f, 3.6f, Ink);
+                pen.Circle(side * 8f - 0.8f, 0f, 1.1f, Color.White);
+                pen.Ellipse(side * 12.5f, 6.5f, 2.6f, 1.6f, new Color(255, 150, 150));
+            }
+            else
+            {
+                pen.Mouth(side * 8f, 2f, 6f, 2.6f, 1.8f, new Color(190, 196, 226));
+            }
+        }
+
+        if (isPowered)
+        {
+            pen.Mouth(0f, 5.5f, 6f, 3f, 1.8f, Ink);
+        }
+        else
+        {
+            pen.Circle(0f, 7.5f, 1.4f, new Color(190, 196, 226));
+        }
+    }
+
+    /// <summary>Soft flames made of leaning ellipses, brighter toward the middle.</summary>
+    private static void DrawFlame(Pen pen, float time, float size)
+    {
+        var sway = MathF.Sin(time * 7f) * 0.14f;
+        var stretch = 1f + MathF.Sin(time * 11f) * 0.06f;
+        pen.Ellipse(-10f * size, 3f, 8f * size, 13f * size * stretch, new Color(255, 120, 70), -0.2f + sway);
+        pen.Ellipse(10f * size, 3f, 8f * size, 13f * size / stretch, new Color(255, 120, 70), 0.2f + sway);
+        pen.Ellipse(0f, -3f, 11f * size, 21f * size * stretch, new Color(255, 132, 72), sway);
+        pen.Ellipse(0f, 3f, 8f * size, 14f * size * stretch, new Color(255, 188, 84), sway);
+        pen.Ellipse(0f, 8f, 5f * size, 8f * size, new Color(255, 244, 178), sway);
     }
 
     /// <summary>Draws burning oil.</summary>
@@ -232,10 +288,7 @@ public static class ArenaArt
             }
 
             var pen = new Pen(renderer, ArenaLayout.CenterOf(cell) + shake, 1f, MathF.Min(1f, left * 3f));
-            var sway = MathF.Sin(time * 14f + cell.X * 2f + cell.Y) * 4f;
-            pen.Circle(0f, 4f, 23f, new Color(255, 98, 36) * 0.85f);
-            pen.Circle(sway, -6f, 15f, new Color(255, 160, 60) * 0.9f);
-            pen.Circle(-sway, 6f, 9f, new Color(255, 236, 150));
+            DrawFlame(pen, time * 1.6f + cell.X * 2f + cell.Y, 1.05f);
         }
     }
 
@@ -246,7 +299,8 @@ public static class ArenaArt
     /// <param name="shake">Screen shake.</param>
     public static void DrawSteam(Renderer renderer, StageRun run, float time, Vector2 shake)
     {
-        var color = new Color(214, 220, 232);
+        var color = new Color(238, 242, 252);
+        var shadow = new Color(204, 212, 236);
         foreach (var cell in ArenaMap.Cells)
         {
             var left = run.SteamAt(cell);
@@ -255,39 +309,44 @@ public static class ArenaArt
                 continue;
             }
 
-            var opacity = 0.42f * MathF.Min(1f, left);
-            var center = ArenaLayout.CenterOf(cell) + shake;
+            // Three soft balls with a light top read as one fluffy cloud.
+            var pen = new Pen(renderer, ArenaLayout.CenterOf(cell) + shake, 1f, 0.45f * MathF.Min(1f, left));
             var phase = time * 0.9f + cell.X * 1.3f + cell.Y * 2.1f;
-            renderer.FillCircle(center + new Vector2(MathF.Sin(phase) * 8f, MathF.Cos(phase) * 6f), 32f, color * opacity);
-            renderer.FillCircle(center + new Vector2(MathF.Cos(phase * 1.2f) * 14f, MathF.Sin(phase * 0.8f) * 12f), 20f, color * opacity);
+            var x = MathF.Sin(phase) * 5f;
+            var y = MathF.Cos(phase) * 4f;
+            pen.Circle(x - 12f, y + 7f, 21f, shadow);
+            pen.Circle(x + 13f, y + 6f, 20f, shadow);
+            pen.Circle(x - 1f, y - 7f, 24f, color);
+            pen.Ellipse(x - 5f, y - 16f, 11f, 6f, Color.White * 0.8f, -0.3f);
         }
     }
 
     private static void DrawExit(Renderer renderer, Vector2 center, bool isOpen, float time)
     {
-        var color = isOpen ? new Color(116, 232, 150) : new Color(108, 112, 128);
-        Fill(renderer, center, Size - 6f, new Color(24, 26, 36));
+        var color = isOpen ? new Color(120, 236, 156) : new Color(176, 176, 200);
+        var pen = new Pen(renderer, center, 1f, 1f);
+        pen.RoundedRect(-26f, -26f, 52f, 52f, 13f, Ink);
+        pen.RoundedRect(-22f, -22f, 44f, 44f, 10f, color);
+        pen.RoundedRect(-18f, -18f, 36f, 36f, 8f, Ink);
         if (isOpen)
         {
-            var pulse = time * 0.8f % 1f;
-            renderer.DrawRing(center, 6f + pulse * 18f, 3f, color * (1f - pulse));
+            // An arrow for "leave".
+            var step = MathF.Sin(time * 5f) * 2f;
+            pen.Stroke(-9f + step, 0f, 8f + step, 0f, 6f, color);
+            pen.Stroke(9f + step, 0f, 1f + step, -8f, 6f, color);
+            pen.Stroke(9f + step, 0f, 1f + step, 8f, 6f, color);
         }
-
-        renderer.DrawRing(center, 21f, 4f, color);
-
-        // An arrow for "leave", or a bar for "not yet".
-        renderer.DrawLine(center - new Vector2(10f, 0f), center + new Vector2(8f, 0f), 5f, color);
-        if (isOpen)
+        else
         {
-            renderer.DrawLine(center + new Vector2(10f, 0f), center + new Vector2(1f, -9f), 5f, color);
-            renderer.DrawLine(center + new Vector2(10f, 0f), center + new Vector2(1f, 9f), 5f, color);
+            // A bar for "not yet".
+            pen.Stroke(-8f, 0f, 8f, 0f, 6f, color);
         }
     }
 
     private static void DrawGlints(Pen pen)
     {
-        pen.Line(-14f, 4f, -4f, -10f, 3f, Color.White * 0.8f);
-        pen.Line(4f, 12f, 14f, -2f, 2.5f, Color.White * 0.7f);
+        pen.Stroke(-13f, 2f, -5f, -9f, 3.4f, Color.White);
+        pen.Stroke(3f, 10f, 9f, 2f, 2.8f, Color.White * 0.9f);
     }
 
     private static void Fill(Renderer renderer, Vector2 center, float size, Color color) =>

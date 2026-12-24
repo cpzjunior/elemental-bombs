@@ -84,8 +84,8 @@ public static class ScreenDrawing
         renderer.DrawText(renderer.UiFont, text, new Vector2(renderer.Width / 2f, y), renderer.Theme.TextDim, TextAlign.Center, 0.7f);
 
     /// <summary>
-    /// A five-pointed star made of five petals. The fonts only have Latin-1 characters, so the
-    /// stars on screen are drawn, not typed.
+    /// A chubby five-pointed star. The fonts only have Latin-1 characters, so the stars on screen
+    /// are drawn, not typed.
     /// </summary>
     /// <param name="renderer">Where to draw.</param>
     /// <param name="center">Center of the star.</param>
@@ -93,14 +93,30 @@ public static class ScreenDrawing
     /// <param name="color">Fill color.</param>
     public static void DrawStar(Renderer renderer, Vector2 center, float radius, Color color)
     {
+        // Each point is a kite, filled with thin slices from the center to the tip. The valleys
+        // between two points are 36 degrees away from the tips.
+        var valley = radius * 0.56f;
+        var widest = valley * MathF.Cos(MathF.PI / 5f);
+        var halfWidth = valley * MathF.Sin(MathF.PI / 5f);
+        var tip = radius * 0.9f;
+        var slices = (int)MathF.Ceiling(radius * 1.2f);
+        var step = tip / slices;
         for (var i = 0; i < 5; i++)
         {
             var angle = -MathF.PI / 2f + i * MathF.Tau / 5f;
             var direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-            renderer.FillRotatedRect(center + direction * radius * 0.5f, new Vector2(radius, radius * 0.42f), angle, color);
+            for (var j = 0; j < slices; j++)
+            {
+                var distance = (j + 0.5f) * step;
+                var width = distance <= widest ? distance / widest * halfWidth : (radius * 1.08f - distance) / (radius * 1.08f - widest) * halfWidth;
+                renderer.FillRotatedRect(center + direction * distance, new Vector2(step + 0.8f, width * 2f), angle, color);
+            }
+
+            // Round tips look friendlier than sharp ones.
+            renderer.FillCircle(center + direction * tip, radius * 0.13f, color);
         }
 
-        renderer.FillCircle(center, radius * 0.42f, color);
+        renderer.FillCircle(center, valley * 0.8f, color);
     }
 
     /// <summary>A row of stars: earned ones in the accent color, the rest dim.</summary>

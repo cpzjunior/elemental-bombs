@@ -5,52 +5,109 @@ using Microsoft.Xna.Framework;
 
 namespace ElementalBombs.Rendering;
 
-/// <summary>The bomber and the enemies.</summary>
+/// <summary>What the face of an enemy shows.</summary>
+public enum Mood
+{
+    /// <summary>Minding its own business.</summary>
+    Calm,
+
+    /// <summary>Going after the player.</summary>
+    Excited,
+
+    /// <summary>Frozen in the middle of a surprise.</summary>
+    Shocked,
+
+    /// <summary>Stunned or blown away by the wind.</summary>
+    Dizzy,
+}
+
+/// <summary>
+/// The bomber and the enemies. They share a recipe: a big round body, a soft dark outline, large
+/// eyes with a glint, set low and wide apart, and pink cheeks.
+/// </summary>
 public static class ActorArt
 {
+    private static readonly Color Ink = new(58, 44, 66);
+    private static readonly Color Cheek = new(255, 138, 150);
+
     /// <summary>Draws the bomber: a small alchemist with goggles and a scarf.</summary>
     /// <param name="renderer">Where to draw.</param>
     /// <param name="center">Screen position.</param>
     /// <param name="facing">Where they look.</param>
     /// <param name="time">Seconds, for the animation.</param>
-    /// <param name="isMoving">True to swing the feet.</param>
+    /// <param name="isMoving">True to swing hands and feet.</param>
     /// <param name="scarf">Color of the scarf: the selected element.</param>
     /// <param name="scale">Size (1 is the size on the arena).</param>
     /// <param name="opacity">0 (invisible) to 1.</param>
     public static void DrawPlayer(Renderer renderer, Vector2 center, Direction facing, float time, bool isMoving, Color scarf, float scale = 1f, float opacity = 1f)
     {
         var pen = new Pen(renderer, center, scale, opacity);
-        var swing = isMoving ? MathF.Sin(time * 16f) * 4f : 0f;
+        var swing = isMoving ? MathF.Sin(time * 16f) : 0f;
+        var hop = isMoving ? -MathF.Abs(swing) * 2f : MathF.Sin(time * 3f) * 0.6f;
         var look = Directions.VectorOf(facing);
-        var coat = new Color(238, 236, 226);
+        var isBack = facing == Direction.Up;
+        var coat = new Color(255, 250, 238);
+        var hair = new Color(150, 92, 66);
+        var skin = new Color(255, 220, 190);
 
-        pen.Circle(0f, 20f, 13f, Color.Black * 0.22f);
-        pen.Circle(-6f, 19f + swing * 0.5f, 5f, new Color(70, 52, 48));
-        pen.Circle(6f, 19f - swing * 0.5f, 5f, new Color(70, 52, 48));
-        pen.Circle(0f, 9f, 12f, coat);
-        pen.Rect(-1f, 4f, 2f, 15f, new Color(186, 182, 170));
-        pen.Rect(-10f, -2f, 20f, 6f, scarf);
-        pen.Line(-look.X * 8f, 2f, -look.X * 17f - 2f, 6f + MathF.Sin(time * 8f) * 3f, 5f, scarf);
+        pen.Ellipse(0f, 23f, 14f, 4.5f, Color.Black * 0.22f);
 
-        // Head: hair behind, face, then the goggles on the side they look at.
-        pen.Circle(0f, -10f, 14f, new Color(92, 58, 44));
-        if (facing != Direction.Up)
+        // Feet, body and hands: small, so the head does the talking.
+        foreach (var side in new[] { -1f, 1f })
         {
-            pen.Circle(look.X * 3f, -7f, 11f, new Color(250, 212, 176));
+            pen.Ellipse(side * 5.5f, 21f + MathF.Min(0f, side * swing * 4f), 5.4f, 3.8f, Ink);
+        }
+
+        pen.Ellipse(0f, 12f + hop, 12f, 10.5f, Ink);
+        pen.Ellipse(0f, 12f + hop, 10f, 8.6f, coat);
+        if (!isBack)
+        {
+            pen.Circle(look.X * 3f, 14f + hop, 1.3f, Ink);
+        }
+
+        foreach (var side in new[] { -1f, 1f })
+        {
+            var y = 13f + hop + side * swing * 3f;
+            pen.Circle(side * 12f, y, 4.8f, Ink);
+            pen.Circle(side * 12f, y, 3.2f, skin);
+        }
+
+        // The end of the scarf flies behind.
+        var flutter = MathF.Sin(time * 8f) * 2f;
+        pen.Stroke(-look.X * 6f - 3f, 5f + hop, -look.X * 14f - 8f, 9f + hop + flutter, 5.5f, Color.Lerp(scarf, Ink, 0.2f));
+
+        // Head.
+        var head = -8f + hop;
+        pen.Ellipse(-6f, head - 18f, 4f, 6f, Ink, -0.5f);
+        pen.Ellipse(4f, head - 19f, 4.4f, 7f, Ink, 0.45f);
+        pen.Ellipse(0f, head, 20f, 18f, Ink);
+        pen.Ellipse(-6f, head - 17f, 2.4f, 5f, hair, -0.5f);
+        pen.Ellipse(4f, head - 18f, 2.8f, 6f, hair, 0.45f);
+        pen.Ellipse(0f, head, 18f, 16f, hair);
+        if (!isBack)
+        {
+            pen.Ellipse(look.X * 2.5f, head + 4f, 15f, 11.6f, skin);
+
+            // Fringe over the forehead.
+            pen.Ellipse(-7f + look.X * 2f, head - 5f, 8f, 4.6f, hair, -0.25f);
+            pen.Ellipse(6f + look.X * 2f, head - 5.5f, 9f, 4.4f, hair, 0.2f);
+            DrawPlayerFace(pen, look, head + 4.5f, time, isMoving);
+        }
+
+        // Goggles pushed up on the hair.
+        pen.RoundedRect(-18f, head - 11.5f, 36f, 4f, 2f, Ink);
+        if (!isBack)
+        {
             foreach (var side in new[] { -1f, 1f })
             {
-                var x = side * 5.5f + look.X * 4f;
-                pen.Circle(x, -9f, 5f, new Color(60, 64, 82));
-                pen.Circle(x, -9f, 3.4f, new Color(150, 230, 240));
+                var x = side * 6.5f + look.X * 4f;
+                pen.Circle(x, head - 10f, 5.8f, Ink);
+                pen.Circle(x, head - 10f, 4f, new Color(130, 224, 240));
+                pen.Circle(x - 1.3f, head - 11.4f, 1.3f, Color.White);
             }
         }
-        else
-        {
-            pen.Rect(-13f, -12f, 26f, 4f, new Color(60, 64, 82));
-        }
 
-        pen.Circle(-5f, -21f, 4f, new Color(92, 58, 44));
-        pen.Circle(3f, -23f, 4.5f, new Color(92, 58, 44));
+        pen.RoundedRect(-11f, 4.5f + hop, 22f, 6.5f, 3.2f, scarf);
     }
 
     /// <summary>Draws an enemy of a run, with its ice or its stun.</summary>
@@ -60,27 +117,32 @@ public static class ActorArt
     /// <param name="time">Seconds, for the animation.</param>
     public static void DrawEnemy(Renderer renderer, Enemy enemy, Vector2 center, float time)
     {
-        var isHeld = enemy.IsFrozen || enemy.StunLeft > 0f;
-
         // About to thaw: it trembles, so the player knows it is time to leave.
         if (enemy.IsFrozen && enemy.FrozenLeft < 1.2f)
         {
             center.X += MathF.Sin(time * 60f) * 2f;
         }
 
-        DrawEnemy(renderer, enemy.Kind, center, enemy.Facing, isHeld ? 0f : time, enemy.IsExcited && !isHeld, enemy.IsFrozen);
-        if (enemy.IsFrozen)
+        var mood = enemy.IsFrozen ? Mood.Shocked
+            : enemy.StunLeft > 0f || enemy.IsSliding ? Mood.Dizzy
+            : enemy.IsExcited ? Mood.Excited
+            : Mood.Calm;
+        DrawEnemy(renderer, enemy.Kind, center, enemy.Facing, time, mood);
+
+        var pen = new Pen(renderer, center, 1f, 1f);
+        if (mood == Mood.Shocked)
         {
-            renderer.FillRect(center.X - 23f, center.Y - 25f, 46f, 48f, new Color(150, 220, 255) * 0.42f);
-            renderer.DrawLine(center + new Vector2(-14f, 4f), center + new Vector2(2f, -16f), 4f, Color.White * 0.75f);
-            renderer.DrawRectOutline(new Rectangle((int)center.X - 23, (int)center.Y - 25, 46, 48), new Color(210, 242, 255), 2);
+            pen.RoundedRect(-26f, -28f, 52f, 54f, 11f, new Color(224, 248, 255) * 0.3f);
+            pen.RoundedRect(-24f, -26f, 48f, 50f, 9f, new Color(120, 206, 255) * 0.2f);
+            pen.Stroke(-17f, -8f, -9f, -19f, 4f, Color.White * 0.9f);
+            pen.Stroke(-17f, 1f, -15f, -2f, 3.4f, Color.White * 0.9f);
         }
-        else if (enemy.StunLeft > 0f)
+        else if (mood == Mood.Dizzy)
         {
             for (var i = 0; i < 3; i++)
             {
                 var angle = time * 6f + i * MathF.Tau / 3f;
-                renderer.FillCircle(center + new Vector2(MathF.Cos(angle) * 18f, -26f + MathF.Sin(angle) * 5f), 3.5f, new Color(255, 230, 96));
+                pen.Sparkle(MathF.Cos(angle) * 19f, -25f + MathF.Sin(angle) * 5f, 10f, angle, new Color(255, 236, 120));
             }
         }
     }
@@ -91,72 +153,256 @@ public static class ActorArt
     /// <param name="center">Screen position.</param>
     /// <param name="facing">Where it looks.</param>
     /// <param name="time">Seconds, for the animation.</param>
-    /// <param name="isExcited">True while it goes after the player.</param>
-    /// <param name="isFrozen">True for a blue tint.</param>
+    /// <param name="mood">What its face shows.</param>
     /// <param name="opacity">0 (invisible) to 1.</param>
-    public static void DrawEnemy(Renderer renderer, EnemyKind kind, Vector2 center, Direction facing, float time, bool isExcited = false, bool isFrozen = false, float opacity = 1f)
+    public static void DrawEnemy(Renderer renderer, EnemyKind kind, Vector2 center, Direction facing, float time, Mood mood = Mood.Calm, float opacity = 1f)
     {
-        var pen = new Pen(renderer, center, 1f, opacity) { Tint = new Color(150, 214, 255), TintAmount = isFrozen ? 0.55f : 0f };
-        var look = Directions.VectorOf(facing);
-        var bounce = MathF.Sin(time * 7f);
-        pen.Circle(0f, 20f, 15f, Color.Black * 0.22f);
+        var isFrozen = mood == Mood.Shocked;
+        var pen = new Pen(renderer, center, 1f, opacity) { Tint = new Color(150, 214, 255), TintAmount = isFrozen ? 0.28f : 0f };
+        var look = mood is Mood.Shocked or Mood.Dizzy ? Vector2.Zero : (Vector2)Directions.VectorOf(facing);
+        var clock = isFrozen ? 0f : time;
+        pen.Ellipse(0f, 22f, 17f, 5f, Color.Black * 0.2f);
         switch (kind)
         {
             case EnemyKind.Wanderer:
-                // A round slime that squashes as it goes.
-                pen.Circle(-7f, 8f - bounce, 13f, new Color(104, 186, 92));
-                pen.Circle(7f, 8f - bounce, 13f, new Color(104, 186, 92));
-                pen.Circle(0f, -2f + bounce * 1.5f, 16f, new Color(124, 210, 108));
-                pen.Circle(-6f, -9f + bounce, 4f, new Color(190, 244, 170));
-                Eyes(pen, look, 0f, 6f, isExcited);
+                DrawJelly(pen, look, clock, mood);
                 break;
             case EnemyKind.Hunter:
-                // A purple hound of a creature: ears, narrow eyes.
-                pen.RotatedRect(-11f, -17f, 9f, 16f, -0.5f, new Color(112, 62, 140));
-                pen.RotatedRect(11f, -17f, 9f, 16f, 0.5f, new Color(112, 62, 140));
-                pen.Circle(0f, 7f, 16f, new Color(128, 74, 158));
-                pen.Circle(0f, -4f + bounce, 15f, new Color(150, 92, 184));
-                pen.Circle(look.X * 7f, 4f + bounce, 6f, new Color(190, 142, 214));
-                Eyes(pen, look, -5f + bounce, 6f, isExcited);
-                pen.Line(-12f, -13f + bounce, -3f, -9f + bounce, 3f, new Color(84, 42, 110));
-                pen.Line(12f, -13f + bounce, 3f, -9f + bounce, 3f, new Color(84, 42, 110));
+                DrawHound(pen, look, clock, mood);
                 break;
             case EnemyKind.Ember:
-                for (var i = 0; i < 3; i++)
-                {
-                    var flicker = MathF.Sin(time * 12f + i * 2f) * 3f;
-                    pen.Circle(-9f + i * 9f + flicker, -15f - (i == 1 ? 7f : 0f), 6.5f, new Color(255, 150, 56));
-                }
-
-                pen.Circle(0f, 2f, 18f, new Color(236, 74, 36));
-                pen.Circle(0f, 4f, 13f, new Color(255, 138, 48));
-                Eyes(pen, look, 1f, 6f, isExcited);
+                DrawEmber(pen, look, clock, mood);
                 break;
             default:
-                // A walking safe: plates, bolts and a slit for the eyes.
-                pen.Rect(-13f, 14f + bounce, 9f, 8f, new Color(62, 68, 84));
-                pen.Rect(4f, 14f - bounce, 9f, 8f, new Color(62, 68, 84));
-                pen.Rect(-20f, -19f, 40f, 36f, new Color(88, 98, 118));
-                pen.Rect(-17f, -16f, 34f, 30f, new Color(150, 162, 184));
-                pen.Rect(-15f, -9f, 30f, 11f, new Color(34, 38, 52));
-                pen.Circle(-7f + look.X * 4f, -3.5f, 3.5f, isExcited ? new Color(255, 92, 80) : new Color(255, 214, 96));
-                pen.Circle(7f + look.X * 4f, -3.5f, 3.5f, isExcited ? new Color(255, 92, 80) : new Color(255, 214, 96));
-                foreach (var x in new[] { -13f, 13f })
-                {
-                    pen.Circle(x, -13f, 2f, new Color(88, 98, 118));
-                    pen.Circle(x, 9f, 2f, new Color(88, 98, 118));
-                }
-
+                DrawRobot(pen, look, clock, mood);
                 break;
         }
     }
 
-    private static void Eyes(Pen pen, System.Numerics.Vector2 look, float y, float apart, bool isExcited)
+    /// <summary>A smiling jelly with a sprout, squashing as it goes.</summary>
+    private static void DrawJelly(Pen pen, Vector2 look, float time, Mood mood)
+    {
+        var squash = MathF.Sin(time * 7f);
+        var wide = 20f + squash * 1.2f;
+        var top = 4f + squash;
+        var leaf = new Color(86, 178, 92);
+        var body = new Color(156, 230, 122);
+
+        pen.Stroke(0f, top - 15f, 0f, top - 21f, 3f, Ink);
+        pen.Ellipse(-5f, top - 23f, 6.4f, 4.2f, Ink, 0.4f);
+        pen.Ellipse(5f, top - 24f, 6.4f, 4.2f, Ink, -0.4f);
+        pen.Ellipse(-5f, top - 23f, 4.6f, 2.4f, leaf, 0.4f);
+        pen.Ellipse(5f, top - 24f, 4.6f, 2.4f, leaf, -0.4f);
+
+        pen.Ellipse(0f, top, wide, 17f, Ink);
+        pen.RoundedRect(-wide, top, wide * 2f, 22f - top, 9f, Ink);
+        pen.Ellipse(0f, top, wide - 2f, 15f, body);
+        pen.RoundedRect(-wide + 2f, top, wide * 2f - 4f, 20f - top, 7.5f, body);
+        pen.Ellipse(-9f, top - 8f, 5f, 3f, Color.White * 0.7f, -0.6f);
+
+        Face(pen, look, top + 4f, 8.5f, 1f, mood);
+    }
+
+    /// <summary>A grumpy creature with long ears that flap.</summary>
+    private static void DrawHound(Pen pen, Vector2 look, float time, Mood mood)
+    {
+        var bounce = MathF.Sin(time * 8f);
+        var fur = new Color(178, 132, 226);
+        var light = new Color(236, 214, 250);
+        var isUp = mood is Mood.Excited or Mood.Shocked;
+
+        // Ears down when calm, up when it has noticed something.
+        foreach (var side in new[] { -1f, 1f })
+        {
+            var angle = side * (isUp ? 0.35f : 1f + bounce * 0.08f);
+            var x = side * (isUp ? 11f : 17f);
+            var y = isUp ? -16f : -8f;
+            pen.Ellipse(x, y, 6.6f, 13f, Ink, angle);
+            pen.Ellipse(x, y, 4.6f, 11f, fur, angle);
+            pen.Ellipse(x, y, 2.4f, 7.5f, new Color(255, 176, 206), angle);
+            pen.Ellipse(side * 7f, 20f - MathF.Max(0f, side * bounce) * 2f, 6f, 4f, Ink);
+        }
+
+        pen.Ellipse(0f, 5f + bounce * 0.6f, 19.5f, 16.5f, Ink);
+        pen.Ellipse(0f, 5f + bounce * 0.6f, 17.5f, 14.5f, fur);
+        pen.Ellipse(look.X * 4f, 12f + bounce * 0.6f, 9f, 6f, light);
+        Face(pen, look, 4f + bounce * 0.6f, 8f, 1f, mood, isGrumpy: true);
+        if (mood is Mood.Calm or Mood.Excited)
+        {
+            pen.Ellipse(look.X * 5f, 8f + bounce * 0.6f, 2.6f, 1.8f, Ink);
+        }
+    }
+
+    /// <summary>A little flame with a temper.</summary>
+    private static void DrawEmber(Pen pen, Vector2 look, float time, Mood mood)
+    {
+        var sway = MathF.Sin(time * 9f) * 0.12f;
+        var grow = mood == Mood.Excited ? 1.15f : 1f;
+        var outside = new Color(255, 112, 76);
+        for (var pass = 0; pass < 2; pass++)
+        {
+            // The same shapes twice: larger and dark for the outline, then the color.
+            var line = pass == 0 ? 2f : 0f;
+            var color = pass == 0 ? new Color(170, 48, 62) : outside;
+            pen.Ellipse(-11f, -8f, 5f + line, 10f * grow + line, color, -0.35f + sway);
+            pen.Ellipse(11f, -8f, 5f + line, 10f * grow + line, color, 0.35f + sway);
+            pen.Ellipse(1f, -13f, 7f + line, 14f * grow + line, color, 0.12f + sway);
+            pen.Ellipse(0f, 5f, 17.5f + line, 15.5f + line, color);
+        }
+
+        pen.Ellipse(1f, -8f, 4.6f, 10f * grow, new Color(255, 178, 84), 0.12f + sway);
+        pen.Ellipse(0f, 7f, 14f, 12f, new Color(255, 178, 84));
+        pen.Ellipse(0f, 11f, 9f, 7f, new Color(255, 226, 138));
+        Face(pen, look, 4f, 7.5f, 1f, mood, isGrumpy: true);
+    }
+
+    /// <summary>A tubby robot with a lamp on its head.</summary>
+    private static void DrawRobot(Pen pen, Vector2 look, float time, Mood mood)
+    {
+        var step = MathF.Sin(time * 6f);
+        var steel = new Color(188, 202, 226);
+        var shade = new Color(140, 154, 188);
+        var lamp = mood == Mood.Excited ? new Color(255, 98, 98) : new Color(255, 214, 104);
+
+        pen.Stroke(0f, -17f, 0f, -23f, 3f, Ink);
+        pen.Circle(0f, -24f, 5f, Ink);
+        pen.Circle(0f, -24f, 3.4f, lamp);
+        foreach (var side in new[] { -1f, 1f })
+        {
+            pen.RoundedRect(side * 8f - 6f, 15f - MathF.Max(0f, side * step) * 2f, 12f, 8f, 3.5f, Ink);
+            pen.Ellipse(side * 21f, 6f + side * step * 2f, 5f, 6.4f, Ink);
+            pen.Ellipse(side * 21f, 6f + side * step * 2f, 3.2f, 4.6f, shade);
+        }
+
+        pen.RoundedRect(-20f, -19f, 40f, 38f, 13f, Ink);
+        pen.RoundedRect(-18f, -17f, 36f, 34f, 11f, shade);
+        pen.RoundedRect(-18f, -17f, 36f, 29f, 11f, steel);
+        pen.RoundedRect(-12f, -15f, 13f, 3.4f, 1.7f, Color.White * 0.9f);
+
+        // The face is a dark screen, so its eyes glow instead of having pupils.
+        pen.RoundedRect(-15f, -9f, 30f, 17f, 7f, new Color(50, 52, 84));
+        DrawScreenFace(pen, look, mood, lamp);
+        foreach (var side in new[] { -1f, 1f })
+        {
+            pen.Circle(side * 13f, 12f, 1.7f, Ink);
+        }
+    }
+
+    private static void DrawScreenFace(Pen pen, Vector2 look, Mood mood, Color light)
     {
         foreach (var side in new[] { -1f, 1f })
         {
-            pen.Circle(side * apart, y, 5f, Color.White);
-            pen.Circle(side * apart + look.X * 2f, y + look.Y * 2f, 2.6f, isExcited ? new Color(210, 30, 40) : new Color(30, 30, 40));
+            var x = side * 6.5f + look.X * 2.5f;
+            var y = -2f + look.Y * 1.5f;
+            switch (mood)
+            {
+                case Mood.Dizzy:
+                    pen.Stroke(x - 2.5f, y - 2.5f, x + 2.5f, y + 2.5f, 2f, light);
+                    pen.Stroke(x - 2.5f, y + 2.5f, x + 2.5f, y - 2.5f, 2f, light);
+                    break;
+                case Mood.Excited:
+                    pen.Ellipse(x, y, 3.4f, 4f, light);
+                    pen.Stroke(x - side * 3.5f, y - 2.4f, x + side * 3.5f, y - 5f, 3f, new Color(50, 52, 84));
+                    break;
+                default:
+                    pen.Ellipse(x, y, mood == Mood.Shocked ? 4.2f : 3.2f, mood == Mood.Shocked ? 4.6f : 4.2f, light);
+                    pen.Circle(x - 1f, y - 1.4f, 1.2f, Color.White);
+                    break;
+            }
+        }
+
+        if (mood == Mood.Shocked)
+        {
+            pen.Circle(0f, 4.5f, 1.8f, light);
+        }
+        else
+        {
+            pen.Mouth(look.X * 2.5f, 3.8f, 5f, mood == Mood.Excited ? -1.6f : 1.6f, 1.6f, light);
+        }
+    }
+
+    private static void DrawPlayerFace(Pen pen, Vector2 look, float y, float time, bool isMoving)
+    {
+        // A blink now and then keeps them alive while the player thinks.
+        var isBlinking = !isMoving && time % 3.4f > 3.26f;
+        foreach (var side in new[] { -1f, 1f })
+        {
+            var x = side * 6.6f + look.X * 5f;
+            if (isBlinking)
+            {
+                pen.Mouth(x, y, 6f, 1.8f, 1.8f, Ink);
+            }
+            else
+            {
+                pen.Ellipse(x, y, 3.4f, 4.8f, Ink);
+                pen.Circle(x - 1f, y - 1.8f, 1.5f, Color.White);
+                pen.Circle(x + 1.1f, y + 2f, 0.8f, Color.White * 0.8f);
+            }
+
+            pen.Ellipse(side * 10.6f + look.X * 3.4f, y + 5f, 2.8f, 1.7f, Cheek * 0.8f);
+        }
+
+        pen.Mouth(look.X * 5f, y + 4.4f, 4.6f, 2f, 1.5f, new Color(170, 78, 78));
+    }
+
+    /// <summary>The face the soft enemies share; the mood changes eyes, brows and mouth.</summary>
+    /// <param name="pen">Pen of the character.</param>
+    /// <param name="look">Where it looks.</param>
+    /// <param name="y">Height of the eyes.</param>
+    /// <param name="apart">Distance from the middle to each eye.</param>
+    /// <param name="size">Size of the eyes.</param>
+    /// <param name="mood">What it shows.</param>
+    /// <param name="isGrumpy">True to frown even when calm.</param>
+    private static void Face(Pen pen, Vector2 look, float y, float apart, float size, Mood mood, bool isGrumpy = false)
+    {
+        foreach (var side in new[] { -1f, 1f })
+        {
+            var x = side * apart + look.X * 3f;
+            var eyeY = y + look.Y * 1.5f;
+            switch (mood)
+            {
+                case Mood.Dizzy:
+                    pen.Circle(x, eyeY, 5f * size, Color.White);
+                    pen.Ring(x, eyeY, 3.4f * size, 1.4f, Ink);
+                    pen.Circle(x, eyeY, 1.4f * size, Ink);
+                    break;
+                case Mood.Shocked:
+                    pen.Ellipse(x, eyeY, 5.4f * size, 6.2f * size, Color.White);
+                    pen.Circle(x, eyeY, 1.8f * size, Ink);
+                    break;
+                default:
+                    pen.Ellipse(x, eyeY, 4.8f * size, 5.6f * size, Color.White);
+                    pen.Ellipse(x + look.X * 1.2f, eyeY + 0.6f + look.Y, 3.2f * size, 4f * size, Ink);
+                    pen.Circle(x + look.X * 1.2f - 1f, eyeY - 1.2f + look.Y, 1.4f * size, Color.White);
+                    break;
+            }
+
+            if (mood == Mood.Excited || (isGrumpy && mood == Mood.Calm))
+            {
+                var tilt = mood == Mood.Excited ? 2.4f : 1.4f;
+                pen.Stroke(x - side * 4.4f, eyeY - 4.6f + tilt, x + side * 4.4f, eyeY - 5.2f - tilt, 2.4f, Ink);
+            }
+
+            pen.Ellipse(side * (apart + 4.6f) + look.X * 2f, y + 6.4f, 2.8f, 1.7f, Cheek * 0.85f);
+        }
+
+        var mouthX = look.X * 3f;
+        switch (mood)
+        {
+            case Mood.Calm:
+                pen.Mouth(mouthX, y + (isGrumpy ? 8.6f : 5.4f), 6f, isGrumpy ? -1.8f : 3f, 1.7f, Ink);
+                break;
+            case Mood.Excited:
+                pen.Ellipse(mouthX, y + 8f, 3.8f, 2.8f, Ink);
+                pen.Ellipse(mouthX, y + 9.2f, 2.2f, 1.3f, Cheek);
+                break;
+            case Mood.Shocked:
+                pen.Ellipse(mouthX, y + 8f, 2.4f, 3f, Ink);
+                break;
+            default:
+                pen.Mouth(mouthX - 2.4f, y + 7f, 4.8f, 1.8f, 1.6f, Ink);
+                pen.Mouth(mouthX + 2.4f, y + 7f, 4.8f, -1.8f, 1.6f, Ink);
+                break;
         }
     }
 }

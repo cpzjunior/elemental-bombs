@@ -5,6 +5,19 @@ using ElementalBombs.Rendering;
 
 namespace ElementalBombs.Scenes;
 
+/// <summary>What a particle looks like.</summary>
+public enum ParticleShape
+{
+    /// <summary>A soft ball.</summary>
+    Ball,
+
+    /// <summary>A small star with four points that spins.</summary>
+    Sparkle,
+
+    /// <summary>A small piece of whatever broke.</summary>
+    Piece,
+}
+
 /// <summary>
 /// Visual feedback that is not part of the rules: particles (sparks, splinters, ice),
 /// floating texts ("Chain x3") and screen shake. When the player turns motion effects off,
@@ -34,7 +47,8 @@ public sealed class RunEffects
     /// <param name="color">Particle color.</param>
     /// <param name="count">How many.</param>
     /// <param name="speed">Typical speed in pixels per second.</param>
-    public void Burst(Vector2 position, Color color, int count, float speed = 120f)
+    /// <param name="shape">What they look like.</param>
+    public void Burst(Vector2 position, Color color, int count, float speed = 120f, ParticleShape shape = ParticleShape.Ball)
     {
         if (!MotionEnabled)
         {
@@ -45,7 +59,7 @@ public sealed class RunEffects
         {
             var angle = (float)(_random.NextDouble() * Math.Tau);
             var velocity = new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * speed * (0.4f + (float)_random.NextDouble());
-            _particles.Add(new Particle(position, velocity, color, 0.5f + (float)_random.NextDouble() * 0.4f, 2.5f + (float)_random.NextDouble() * 2.5f));
+            _particles.Add(new Particle(position, velocity, color, 0.5f + (float)_random.NextDouble() * 0.4f, 3f + (float)_random.NextDouble() * 3f, shape));
         }
     }
 
@@ -102,7 +116,21 @@ public sealed class RunEffects
         foreach (var p in _particles)
         {
             var alpha = MathF.Min(1f, p.Life * 2f);
-            renderer.FillCircle(p.Position, p.Size, p.Color * alpha);
+
+            // They shrink while they fade, and the leftover life doubles as the angle of the spin.
+            var pen = new Pen(renderer, p.Position, MathF.Min(1f, 0.3f + p.Life * 1.6f), alpha);
+            switch (p.Shape)
+            {
+                case ParticleShape.Sparkle:
+                    pen.Sparkle(0f, 0f, p.Size * 3.6f, p.Life * 5f, p.Color);
+                    break;
+                case ParticleShape.Piece:
+                    pen.RoundedRect(-p.Size, -p.Size * 0.6f, p.Size * 2f, p.Size * 1.2f, 2f, p.Color);
+                    break;
+                default:
+                    pen.Circle(0f, 0f, p.Size, p.Color);
+                    break;
+            }
         }
     }
 
@@ -120,13 +148,14 @@ public sealed class RunEffects
 
     private sealed class Particle
     {
-        public Particle(Vector2 position, Vector2 velocity, Color color, float life, float size)
+        public Particle(Vector2 position, Vector2 velocity, Color color, float life, float size, ParticleShape shape)
         {
             Position = position;
             Velocity = velocity;
             Color = color;
             Life = life;
             Size = size;
+            Shape = shape;
         }
 
         public Vector2 Position { get; set; }
@@ -138,6 +167,8 @@ public sealed class RunEffects
         public float Life { get; set; }
 
         public float Size { get; }
+
+        public ParticleShape Shape { get; }
     }
 
     private sealed class FloatingText

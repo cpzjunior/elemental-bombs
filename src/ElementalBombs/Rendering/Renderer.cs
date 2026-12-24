@@ -31,12 +31,17 @@ public enum TextAlign
 /// </remarks>
 public sealed class Renderer : IDisposable
 {
-    private const int CircleTextureSize = 64;
+    private const int CircleTextureSize = 128;
+
+    /// <summary>
+    /// The middle of the circle is plain white, and white can be stretched and tinted into any
+    /// rectangle. Sharing one texture lets the graphics card draw hundreds of shapes at once.
+    /// </summary>
+    private static readonly Rectangle WhitePixel = new(CircleTextureSize / 2, CircleTextureSize / 2, 1, 1);
 
     private readonly GraphicsDevice _device;
     private readonly SpriteBatch _batch;
     private readonly RenderTarget2D _target;
-    private readonly Texture2D _pixel;
     private readonly Texture2D _circle;
 
     private Rectangle _destination;
@@ -58,9 +63,6 @@ public sealed class Renderer : IDisposable
 
         _target = new RenderTarget2D(device, virtualWidth, virtualHeight);
 
-        // A 1x1 white texture can be stretched and tinted into any rectangle.
-        _pixel = new Texture2D(device, 1, 1);
-        _pixel.SetData(new[] { Color.White });
         _circle = CreateCircleTexture(device, CircleTextureSize);
 
         TitleFont = content.Load<SpriteFont>("Fonts/Title");
@@ -209,13 +211,13 @@ public sealed class Renderer : IDisposable
     /// <param name="height">Height.</param>
     /// <param name="color">Fill color.</param>
     public void FillRect(float x, float y, float width, float height, Color color) =>
-        _batch.Draw(_pixel, new Vector2(x, y), null, color, 0f, Vector2.Zero, new Vector2(width, height), SpriteEffects.None, 0f);
+        _batch.Draw(_circle, new Vector2(x, y), WhitePixel, color, 0f, Vector2.Zero, new Vector2(width, height), SpriteEffects.None, 0f);
 
     /// <summary>Fills a rectangle.</summary>
     /// <param name="rectangle">Area to fill.</param>
     /// <param name="color">Fill color.</param>
     public void FillRect(Rectangle rectangle, Color color) =>
-        _batch.Draw(_pixel, rectangle, color);
+        _batch.Draw(_circle, rectangle, WhitePixel, color);
 
     /// <summary>Draws the outline of a rectangle.</summary>
     /// <param name="rectangle">Area to outline.</param>
@@ -240,6 +242,41 @@ public sealed class Renderer : IDisposable
         _batch.Draw(_circle, center, null, color, 0f, origin, scale, SpriteEffects.None, 0f);
     }
 
+    /// <summary>Fills an ellipse: the circle texture, stretched and rotated.</summary>
+    /// <param name="center">Center.</param>
+    /// <param name="radii">Horizontal and vertical radius, before the rotation.</param>
+    /// <param name="color">Fill color.</param>
+    /// <param name="rotation">Rotation in radians.</param>
+    public void FillEllipse(Vector2 center, Vector2 radii, Color color, float rotation = 0f) =>
+        _batch.Draw(_circle, center, null, color, rotation, new Vector2(CircleTextureSize / 2f), radii * 2f / CircleTextureSize, SpriteEffects.None, 0f);
+
+    /// <summary>Fills a rectangle with round corners.</summary>
+    /// <param name="x">Left edge.</param>
+    /// <param name="y">Top edge.</param>
+    /// <param name="width">Width.</param>
+    /// <param name="height">Height.</param>
+    /// <param name="radius">Radius of the corners.</param>
+    /// <param name="color">Fill color.</param>
+    public void FillRoundedRect(float x, float y, float width, float height, float radius, Color color)
+    {
+        radius = MathF.Min(radius, MathF.Min(width, height) / 2f);
+
+        // Three bars and four quarters of a circle that never overlap, so translucent colors stay even.
+        FillRect(x + radius, y, width - radius * 2f, radius, color);
+        FillRect(x, y + radius, width, height - radius * 2f, color);
+        FillRect(x + radius, y + height - radius, width - radius * 2f, radius, color);
+
+        const int half = CircleTextureSize / 2;
+        var scale = radius / half;
+        for (var i = 0; i < 4; i++)
+        {
+            var right = i % 2;
+            var bottom = i / 2;
+            var corner = new Vector2(right == 0 ? x : x + width - radius, bottom == 0 ? y : y + height - radius);
+            _batch.Draw(_circle, corner, new Rectangle(right * half, bottom * half, half, half), color, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+        }
+    }
+
     /// <summary>Draws a straight line as a thin rotated rectangle.</summary>
     /// <param name="from">Start point.</param>
     /// <param name="to">End point.</param>
@@ -255,7 +292,7 @@ public sealed class Renderer : IDisposable
         }
 
         var angle = MathF.Atan2(delta.Y, delta.X);
-        _batch.Draw(_pixel, from, null, color, angle, new Vector2(0f, 0.5f), new Vector2(length, thickness), SpriteEffects.None, 0f);
+        _batch.Draw(_circle, from, WhitePixel, color, angle, new Vector2(0f, 0.5f), new Vector2(length, thickness), SpriteEffects.None, 0f);
     }
 
     /// <summary>Fills a rectangle rotated around its center (sparks, shards, stripes).</summary>
@@ -264,7 +301,7 @@ public sealed class Renderer : IDisposable
     /// <param name="rotation">Rotation in radians.</param>
     /// <param name="color">Fill color.</param>
     public void FillRotatedRect(Vector2 center, Vector2 size, float rotation, Color color) =>
-        _batch.Draw(_pixel, center, null, color, rotation, new Vector2(0.5f, 0.5f), size, SpriteEffects.None, 0f);
+        _batch.Draw(_circle, center, WhitePixel, color, rotation, new Vector2(0.5f, 0.5f), size, SpriteEffects.None, 0f);
 
     /// <summary>Draws the outline of a circle with short straight lines.</summary>
     /// <param name="center">Center of the circle.</param>
@@ -392,7 +429,6 @@ public sealed class Renderer : IDisposable
     public void Dispose()
     {
         _circle.Dispose();
-        _pixel.Dispose();
         _target.Dispose();
         _batch.Dispose();
     }
@@ -415,28 +451,53 @@ public sealed class Renderer : IDisposable
         _destination = new Rectangle((backWidth - width) / 2, (backHeight - height) / 2, width, height);
     }
 
-    /// <summary>Generates a white disc texture with a soft (antialiased) edge.</summary>
+    /// <summary>
+    /// Generates a white disc texture with a soft (antialiased) edge, plus its smaller versions
+    /// (mipmaps): without them, tiny circles such as eyes and cheeks would get jagged edges.
+    /// </summary>
     private static Texture2D CreateCircleTexture(GraphicsDevice device, int size)
     {
-        var data = new Color[size * size];
+        var alpha = new float[size * size];
         var radius = size / 2f;
-
         for (var y = 0; y < size; y++)
         {
             for (var x = 0; x < size; x++)
             {
                 var dx = x + 0.5f - radius;
                 var dy = y + 0.5f - radius;
-                var distance = MathF.Sqrt(dx * dx + dy * dy);
-
-                // Soft 1-pixel edge; premultiplied alpha, which is what SpriteBatch expects.
-                var alpha = Math.Clamp(radius - distance, 0f, 1f);
-                data[y * size + x] = Color.White * alpha;
+                alpha[y * size + x] = Math.Clamp(radius - MathF.Sqrt(dx * dx + dy * dy), 0f, 1f);
             }
         }
 
-        var texture = new Texture2D(device, size, size);
-        texture.SetData(data);
-        return texture;
+        var texture = new Texture2D(device, size, size, mipmap: true, SurfaceFormat.Color);
+        for (var level = 0; ; level++)
+        {
+            // Premultiplied alpha, which is what SpriteBatch expects.
+            texture.SetData(level, null, Array.ConvertAll(alpha, value => Color.White * value), 0, alpha.Length);
+            if (size == 1)
+            {
+                return texture;
+            }
+
+            alpha = Halve(alpha, size);
+            size /= 2;
+        }
+    }
+
+    /// <summary>Half-size version of a square image: each pixel is the average of four.</summary>
+    private static float[] Halve(float[] pixels, int size)
+    {
+        var half = size / 2;
+        var result = new float[half * half];
+        for (var y = 0; y < half; y++)
+        {
+            for (var x = 0; x < half; x++)
+            {
+                var corner = (y * size + x) * 2;
+                result[y * half + x] = (pixels[corner] + pixels[corner + 1] + pixels[corner + size] + pixels[corner + size + 1]) / 4f;
+            }
+        }
+
+        return result;
     }
 }

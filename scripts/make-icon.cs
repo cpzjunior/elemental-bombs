@@ -5,7 +5,7 @@
 //
 //     dotnet run scripts/make-icon.cs
 //
-// The picture is a bomb split into the four elements, on a slate tile. Shapes are
+// The picture is a smiling bomb with the four elements on its forehead, on a slate tile. Shapes are
 // drawn at four times the final size and averaged down, which smooths the edges.
 using System;
 using System.Collections.Generic;
@@ -47,15 +47,24 @@ internal static class Icon
         canvas.Circle(new Vector2(0.76f, 0.18f), 0.04f, Rgb(255, 244, 190));
 
         // Shell: a light rim, so it reads on the dark tile even at 16 pixels.
-        var center = new Vector2(0.46f, 0.55f);
-        canvas.Circle(center, 0.34f, Rgb(214, 218, 232));
-        canvas.Circle(center, 0.305f, Rgb(20, 22, 32));
+        var center = new Vector2(0.47f, 0.56f);
+        canvas.Circle(center, 0.35f, Rgb(255, 250, 238));
+        canvas.Circle(center, 0.31f, Rgb(62, 66, 96));
 
-        // One dot per element.
-        canvas.Circle(center + new Vector2(-0.115f, -0.115f), 0.1f, Rgb(255, 122, 52));
-        canvas.Circle(center + new Vector2(0.115f, -0.115f), 0.1f, Rgb(116, 206, 255));
-        canvas.Circle(center + new Vector2(-0.115f, 0.115f), 0.1f, Rgb(166, 236, 190));
-        canvas.Circle(center + new Vector2(0.115f, 0.115f), 0.1f, Rgb(255, 224, 78));
+        // One dot per element, in an arc over the face.
+        canvas.Circle(center + new Vector2(-0.2f, -0.09f), 0.062f, Rgb(255, 122, 52));
+        canvas.Circle(center + new Vector2(-0.072f, -0.175f), 0.062f, Rgb(116, 206, 255));
+        canvas.Circle(center + new Vector2(0.072f, -0.175f), 0.062f, Rgb(255, 224, 78));
+        canvas.Circle(center + new Vector2(0.2f, -0.09f), 0.062f, Rgb(166, 236, 190));
+
+        // Eyes, cheeks and a smile.
+        foreach (var side in new[] { -1f, 1f })
+        {
+            canvas.Circle(center + new Vector2(side * 0.105f, 0.045f), 0.066f, Rgb(255, 255, 255));
+            canvas.Circle(center + new Vector2(side * 0.095f, 0.055f), 0.038f, Rgb(34, 34, 54));
+            canvas.Circle(center + new Vector2(side * 0.195f, 0.115f), 0.036f, Rgb(255, 140, 160));
+            canvas.Line(center + new Vector2(side * 0.055f, 0.135f), center + new Vector2(0f, 0.17f), 0.03f, Rgb(255, 255, 255));
+        }
 
         return canvas.Downsample(Supersample);
     }

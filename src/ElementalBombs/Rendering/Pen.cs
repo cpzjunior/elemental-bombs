@@ -68,6 +68,79 @@ public sealed class Pen
     public void Circle(float x, float y, float radius, Color color) =>
         _renderer.FillCircle(At(x, y), radius * _scale, Mix(color));
 
+    /// <summary>Fills an ellipse.</summary>
+    /// <param name="x">Center.</param>
+    /// <param name="y">Center.</param>
+    /// <param name="radiusX">Horizontal radius, before the rotation.</param>
+    /// <param name="radiusY">Vertical radius, before the rotation.</param>
+    /// <param name="color">Color.</param>
+    /// <param name="rotation">Angle in radians.</param>
+    public void Ellipse(float x, float y, float radiusX, float radiusY, Color color, float rotation = 0f) =>
+        _renderer.FillEllipse(At(x, y), new Vector2(radiusX, radiusY) * _scale, Mix(color), rotation);
+
+    /// <summary>Fills a rectangle with round corners.</summary>
+    /// <param name="x">Left edge.</param>
+    /// <param name="y">Top edge.</param>
+    /// <param name="width">Width.</param>
+    /// <param name="height">Height.</param>
+    /// <param name="radius">Radius of the corners.</param>
+    /// <param name="color">Color.</param>
+    public void RoundedRect(float x, float y, float width, float height, float radius, Color color)
+    {
+        var corner = At(x, y);
+        _renderer.FillRoundedRect(corner.X, corner.Y, width * _scale, height * _scale, radius * _scale, Mix(color));
+    }
+
+    /// <summary>Draws a line with round ends.</summary>
+    /// <param name="x1">Start.</param>
+    /// <param name="y1">Start.</param>
+    /// <param name="x2">End.</param>
+    /// <param name="y2">End.</param>
+    /// <param name="thickness">Line width.</param>
+    /// <param name="color">Color.</param>
+    public void Stroke(float x1, float y1, float x2, float y2, float thickness, Color color)
+    {
+        Line(x1, y1, x2, y2, thickness, color);
+        if (_opacity < 1f)
+        {
+            // Translucent ends would show as darker dots where they overlap the line.
+            return;
+        }
+
+        Circle(x1, y1, thickness / 2f, color);
+        Circle(x2, y2, thickness / 2f, color);
+    }
+
+    /// <summary>Draws a curved mouth: a smile, or a pout when the depth is negative.</summary>
+    /// <param name="x">Center.</param>
+    /// <param name="y">Height of its corners.</param>
+    /// <param name="width">Distance between the corners.</param>
+    /// <param name="depth">How far the middle goes down.</param>
+    /// <param name="thickness">Line width.</param>
+    /// <param name="color">Color.</param>
+    public void Mouth(float x, float y, float width, float depth, float thickness, Color color)
+    {
+        const int pieces = 6;
+        for (var i = 0; i < pieces; i++)
+        {
+            var from = i / (float)pieces * 2f - 1f;
+            var to = (i + 1) / (float)pieces * 2f - 1f;
+            Stroke(x + from * width / 2f, y + (1f - from * from) * depth, x + to * width / 2f, y + (1f - to * to) * depth, thickness, color);
+        }
+    }
+
+    /// <summary>Draws a sparkle: a small star with four points.</summary>
+    /// <param name="x">Center.</param>
+    /// <param name="y">Center.</param>
+    /// <param name="size">Distance between opposite points.</param>
+    /// <param name="rotation">Angle in radians.</param>
+    /// <param name="color">Color.</param>
+    public void Sparkle(float x, float y, float size, float rotation, Color color)
+    {
+        Ellipse(x, y, size / 2f, size / 6f, color, rotation);
+        Ellipse(x, y, size / 6f, size / 2f, color, rotation);
+    }
+
     /// <summary>Draws the outline of a circle.</summary>
     /// <param name="x">Center.</param>
     /// <param name="y">Center.</param>
