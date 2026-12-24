@@ -1,0 +1,3 @@
+All audio is synthesized at startup; there are no sound files. `ToneGenerator.Generate(startHz, endHz, seconds, waveform, amplitude)` returns 16-bit mono PCM at 44100 Hz with a 4 ms attack and linear decay; waveforms Triangle, Square and Noise (seeded random level per half cycle). `AudioService` maps `SoundCue` values to `SoundEffect` buffers; chain links raise the pitch by 0.15 each, up to 0.8.
+
+Music: `MenuTheme` (16 bars, 64 beats, 96 BPM, 40 s, E minor pentatonic melody, nothing above MIDI 79) is rendered by `SongRenderer` (four instruments, low-pass filter) and looped by `MusicService`, which fades out during runs. Tests check scale, highest note, bar lengths, loop length and peak level. Without an audio device both services stay silent.

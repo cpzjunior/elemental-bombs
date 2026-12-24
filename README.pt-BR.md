@@ -1,0 +1,109 @@
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
+|---|---|---|
+
+# Elemental Bombs: Chain Reactions
+
+Jogo de ação e puzzle com quatro bombas elementais, arenas que mudam a cada explosão e reações em
+cadeia que misturam os elementos. Feito com MonoGame (C#/.NET): uma campanha de doze fases e um jogo
+rápido com arenas geradas.
+
+Este é um **jogo didático**, feito com a skill
+[create-didactic-monogame](https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame): o código é todo documentado, e a
+[documentação](#aprenda-com-o-código) explica como e por que ele foi feito assim.
+
+## Recursos
+
+- **Quatro elementos:** fogo queima, gelo congela, eletricidade corre por água e metal, ar empurra.
+- **Seis combinações:** uma bomba atingida pela explosão de outro elemento se mistura com ele.
+- **Uma arena que reage:** caixas, gelo, água, poças, óleo, metal, geradores, portas e chamas.
+- **Quatro inimigos:** cada um com seu jeito de andar e suas fraquezas.
+- **Doze fases, uma ideia em cada,** e pelo menos duas soluções para todas elas.
+- **Três estrelas por fase:** sair, bater o tempo, usar poucas bombas. Estrelas abrem as próximas.
+- **Jogo rápido:** arenas sorteadas a partir de um número, então uma boa pode ser repetida ou
+  compartilhada.
+- **Opções:** 5 idiomas (English, Português, Español, Italiano, Deutsch), volumes, tela cheia,
+  4 temas de cores, prévia da explosão e uma chave para os efeitos de movimento.
+- **Sem arquivos de imagem ou som:** a arte são formas simples, e os efeitos e a música do menu são
+  sintetizados.
+
+## Requisitos
+
+- [SDK do .NET 10](https://dotnet.microsoft.com/download)
+- Windows, Linux ou macOS (MonoGame DesktopGL)
+
+## Executar
+
+```bash
+dotnet run --project src/ElementalBombs
+dotnet test
+```
+
+O primeiro build restaura as ferramentas de conteúdo do MonoGame (`.config/dotnet-tools.json`) e
+compila as fontes.
+
+## Como jogar
+
+| | Teclado | Controle |
+|---|---|---|
+| Mover | Setas ou WASD | Analógico esquerdo ou direcional |
+| Soltar bomba | Espaço | A |
+| Escolher o elemento | 1-4, Q/E | LB/RB |
+| Reiniciar a fase | R | Y |
+| Pausa | Esc ou P | Start |
+| Tela cheia | F11 ou Alt+Enter | |
+| Screenshot | F2 | |
+| Gravar vídeo (precisa do ffmpeg) | F3 | |
+
+Teclado e controle funcionam ao mesmo tempo. Em builds Debug, **F9** vence e **F10** perde a fase
+na hora.
+
+| Bomba | Arena | Inimigos |
+|---|---|---|
+| Fogo | Queima caixas e óleo, derrete gelo | Mata a maioria |
+| Gelo | Congela a água, que vira ponte, e apaga chamas | Congela; mata brasas |
+| Elétrica | Corre por água e metal, liga geradores | Atordoa; mata em poças |
+| Ar | Empurra caixas; caixa na água funda vira ponte | Empurra, até para dentro da água |
+
+| Mistura | Resultado |
+|---|---|
+| Fogo + gelo | **Vapor:** uma nuvem que esconde você |
+| Fogo + eletricidade | **Plasma:** longo alcance, quebra metal |
+| Gelo + eletricidade | **Nevasca:** congela um quadrado, mesmo atrás de paredes |
+| Fogo + ar | **Tempestade de fogo:** chamas que dobram esquinas |
+| Gelo + ar | **Rajada gélida:** congela inimigos e os joga contra a parede |
+| Eletricidade + ar | **Trovoada:** atinge inimigos e geradores em volta, mesmo atrás de paredes |
+
+Suas próprias explosões também ferem você, menos as de ar e de vapor.
+
+## Aprenda com o código
+
+| Capítulo | O que você vai aprender |
+|---|---|
+| [1. Arquitetura](docs/01-architecture/README.pt-BR.md) | Camadas, a regra "o Core não conhece o MonoGame", padrões, coordenadas |
+| [2. Elementos e reações](docs/02-elements-and-reactions/README.pt-BR.md) | Game loop, movimento em grade, explosões como dados, cadeias, inimigos |
+| [3. Receitas](docs/03-how-to/README.pt-BR.md) | Adicionar fase, inimigo, texto, som; capturar; publicar |
+| [4. Fases e equilíbrio](docs/04-stages-and-balance/README.pt-BR.md) | Desenho das fases, estrelas, arenas geradas, o bot e a simulação |
+| [5. Áudio](docs/05-audio/README.pt-BR.md) | Sons e música sem arquivos |
+
+Regras garantidas pelo build: avisos são erros, sem usings implícitos, tipos de referência anuláveis
+e **documentação XML obrigatória** em todo membro público.
+
+## Release
+
+`scripts/publish.ps1` roda os testes e gera um zip autocontido por sistema em
+`artifacts/release/<versão>/` ([detalhes](docs/03-how-to/README.pt-BR.md#publicar-uma-release)).
+
+## Contribuição e licença
+
+Contribuições são bem-vindas: veja [CONTRIBUTING](CONTRIBUTING.pt-BR.md). O código está sob a
+[licença MIT](LICENSE).
+
+## Créditos
+
+Conceito original: [Elemental Bombs: Chain Reactions](https://github.com/cpzjunior/project-ideas/tree/main/game-concepts/beginner/elemental-bombs-chain-reactions), do repositório
+[project-ideas](https://github.com/cpzjunior/project-ideas). Ele se inspira em clássicos de ação com
+bombas e labirintos; personagens, arenas, arte e som daqui são originais.
+
+Fontes: [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) e Anonymous Pro (Mark
+Simonson), ambas sob a SIL Open Font License (veja `src/ElementalBombs/Content/Fonts`). Música e
+efeitos sonoros: originais, gerados pelo código do jogo.

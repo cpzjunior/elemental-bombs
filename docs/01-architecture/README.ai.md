@@ -1,0 +1,7 @@
+Elemental Bombs keeps all rules in `Core/`, pure C# with System.Numerics and no MonoGame reference; Scenes, Rendering, Input, Audio, UI, Localization and Settings may depend on Core, never the reverse. `PlayerController` (keyboard and gamepad at once) and `PlayerBot` implement `IPlayerController` and return a `RunCommand`; `StageRun.Update(dt, command)` applies the rules and publishes readonly record struct events (`Core/Events/RunEvents.cs`) on an `EventBus`; `RunScene` subscribes in `Enter`, disposes in `Exit`, and turns events into sounds, particles and banners.
+
+Patterns: composition root in `ElementalBombsGame.LoadContent`; scene state machine with deferred switch (`SceneManager`); observer (`EventBus`); strategy (controllers); command (`RunCommand`); data catalogs (`BlastCatalog`, `EnemyCatalog`, `StageCatalog`); immutable `RunRules` changed with `with`. Enemies see the run only through `IEnemyView`, whose `PlayerCell` is null inside steam and while the player is shielded.
+
+Coordinates: Core uses cells (17x11; the center of (2,3) is (2.5,3.5)); `ArenaLayout` converts to the 1280x720 virtual screen (56 pixels per cell, origin 164,94); `Renderer` scales to the window with letterboxing.
+
+Randomness: one seeded `Random` per run; quick play arenas are generated from a number. Saves: `JsonFileStore<T>` with `Sanitize` on load; `settings.json` (`GameSettings`, `QuickPlaySettings`) and `campaign.json` (`CampaignProgress`).

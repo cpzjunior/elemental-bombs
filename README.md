@@ -1,2 +1,107 @@
-# elemental-bombs
-An action and puzzle game where players use elemental bombs to manipulate destructible environments, trigger chain reactions, and defeat enemies. Didactic MonoGame (C#/.NET) game with documented, testable code.
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
+|---|---|---|
+
+# Elemental Bombs: Chain Reactions
+
+An action and puzzle game with four elemental bombs, arenas that change with every explosion and
+chain reactions that mix the elements. Built with MonoGame (C#/.NET): a campaign of twelve stages
+and a quick play mode with generated arenas.
+
+This is a **didactic game**, built with the skill
+[create-didactic-monogame](https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame): the code is fully documented, and the
+[documentation](#learn-from-the-code) explains how and why it is built this way.
+
+## Features
+
+- **Four elements:** fire burns, ice freezes, electricity runs through water and metal, air pushes.
+- **Six combinations:** a bomb reached by the explosion of another element mixes with it.
+- **An arena that reacts:** crates, ice, water, puddles, oil, metal, generators, doors and flames.
+- **Four enemies:** each with its own way of moving and its own weaknesses.
+- **Twelve stages, one idea each,** and at least two solutions for every one of them.
+- **Three stars per stage:** leave, beat the time, use few bombs. Stars open the next stages.
+- **Quick play:** arenas drawn from a number, so a good one can be played again or shared.
+- **Options:** 5 languages (English, Português, Español, Italiano, Deutsch), volumes, fullscreen,
+  4 color themes, blast preview and a switch for motion effects.
+- **No image or sound files:** art is primitive shapes, and effects and menu music are synthesized.
+
+## Requirements
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- Windows, Linux or macOS (MonoGame DesktopGL)
+
+## Run
+
+```bash
+dotnet run --project src/ElementalBombs
+dotnet test
+```
+
+The first build restores the MonoGame content tools (`.config/dotnet-tools.json`) and builds the
+fonts.
+
+## How to play
+
+| | Keyboard | Gamepad |
+|---|---|---|
+| Move | Arrows or WASD | Left stick or D-pad |
+| Drop a bomb | Space | A |
+| Choose the element | 1-4, Q/E | LB/RB |
+| Restart the stage | R | Y |
+| Pause | Esc or P | Start |
+| Fullscreen | F11 or Alt+Enter | |
+| Screenshot | F2 | |
+| Record video (needs ffmpeg) | F3 | |
+
+Keyboard and gamepad work at the same time. In Debug builds, **F9** wins and **F10** loses the
+stage at once.
+
+| Bomb | Arena | Enemies |
+|---|---|---|
+| Fire | Burns crates and oil, melts ice | Kills most of them |
+| Ice | Freezes water into a bridge, puts out flames | Freezes them; kills embers |
+| Electric | Runs through water and metal, powers generators | Stuns them; kills in puddles |
+| Air | Pushes crates; a crate in deep water becomes a bridge | Pushes them, even into the water |
+
+| Mix | Result |
+|---|---|
+| Fire + ice | **Steam:** a cloud that hides you |
+| Fire + electric | **Plasma:** long reach, breaks metal |
+| Ice + electric | **Blizzard:** freezes a square, even behind walls |
+| Fire + air | **Firestorm:** flames that turn corners |
+| Ice + air | **Frost gust:** freezes enemies and throws them against the wall |
+| Electric + air | **Thunderstorm:** strikes enemies and generators around, even behind walls |
+
+Your own explosions hurt you too, except air and steam.
+
+## Learn from the code
+
+| Chapter | What you will learn |
+|---|---|
+| [1. Architecture](docs/01-architecture/README.md) | Layers, the "Core does not know MonoGame" rule, patterns, coordinates |
+| [2. Elements and reactions](docs/02-elements-and-reactions/README.md) | Game loop, movement on a grid, explosions as data, chains, enemies |
+| [3. How-to recipes](docs/03-how-to/README.md) | Add a stage, an enemy, a text, a sound; capture; publish |
+| [4. Stages and balance](docs/04-stages-and-balance/README.md) | Stage design, stars, generated arenas, the bot and the simulation |
+| [5. Audio](docs/05-audio/README.md) | Sounds and music without files |
+
+Rules enforced by the build: warnings are errors, no implicit usings, nullable reference types and
+**mandatory XML documentation** for every public member.
+
+## Release
+
+`scripts/publish.ps1` runs the tests and builds a self-contained zip per system in
+`artifacts/release/<version>/` ([details](docs/03-how-to/README.md#publish-a-release)).
+
+## Contributing and license
+
+Contributions are welcome: see [CONTRIBUTING](CONTRIBUTING.md). The code is under the
+[MIT License](LICENSE).
+
+## Credits
+
+Original concept: [Elemental Bombs: Chain Reactions](https://github.com/cpzjunior/project-ideas/tree/main/game-concepts/beginner/elemental-bombs-chain-reactions), from the
+[project-ideas](https://github.com/cpzjunior/project-ideas) repository. It is inspired by classic
+bomb-and-maze action games; characters, arenas, art and sound here are original.
+
+Fonts: [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) and Anonymous Pro (Mark
+Simonson), both under the SIL Open Font License (see `src/ElementalBombs/Content/Fonts`). Music and
+sound effects: original, generated by the game's code.
