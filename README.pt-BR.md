@@ -26,6 +26,31 @@ Este é um **jogo didático**, feito com a skill
 - **Sem arquivos de imagem ou som:** a arte são formas simples, e os efeitos e a música do menu são
   sintetizados.
 
+## Screenshots
+
+Tiradas do jogo enquanto o bot de simulação jogava. O jogo está em inglês nas imagens.
+
+| | |
+|---|---|
+| ![Menu principal](docs/media/images/main-menu.png) | ![Fio Desencapado: a eletricidade corre pela água](docs/media/images/live-wire.png) |
+| ![Pavio Longo: o óleo leva o fogo](docs/media/images/long-fuse.png) | ![Derretimento: o plasma atravessa a parede de metal](docs/media/images/meltdown.png) |
+| ![Onda de Frio: a rajada gélida congela e arremessa um inimigo](docs/media/images/cold-snap.png) | ![Laboratório: a tempestade de fogo dobra esquinas](docs/media/images/laboratory.png) |
+
+## Vídeos
+
+> **Nota:** os vídeos não têm som. O MonoGame não expõe o áudio final, então o gravador do jogo (F3)
+> captura só a imagem.
+
+Clique em uma imagem para abrir o vídeo.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-201359.mp4"><img src="docs/media/images/video-first-spark.png" alt="Fase 1, Primeira Faísca: duas caixas, duas bombas (0:20)"></a><br><sub>▶ Fase 1, Primeira Faísca: duas caixas, duas bombas (0:20)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-201423.mp4"><img src="docs/media/images/video-infestation.png" alt="Fase 2, Infestação: os dois errantes derrotados (0:38)"></a><br><sub>▶ Fase 2, Infestação: os dois errantes derrotados (0:38)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-201506.mp4"><img src="docs/media/images/video-thin-ice.png" alt="Fase 3, Gelo Fino: a ponte de gelo e a chama (0:21)"></a><br><sub>▶ Fase 3, Gelo Fino: a ponte de gelo e a chama (0:21)</sub></td>
+</tr>
+</table>
+
 ## Requisitos
 
 - [SDK do .NET 10](https://dotnet.microsoft.com/download)

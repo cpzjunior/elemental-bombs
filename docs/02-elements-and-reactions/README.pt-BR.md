@@ -73,6 +73,8 @@ Uma explosão que alcança uma bomba não a explode na hora. `Bomb.Trigger` acen
 * mesmo elemento, ou uma combinação: a bomba explode como ela mesma;
 * outro elemento puro: `BlastCatalog.Combine` dá a mistura.
 
+![Plasma: o fogo detonou uma bomba elétrica](../media/images/meltdown.png)
+
 Exemplo com fogo em (1, 1) e elétrica em (2, 1), solta 0,3 s depois:
 
 | Tempo | O que acontece |
@@ -112,6 +114,8 @@ partir do objetivo, e a resposta já diz qual vizinho do inimigo está mais pert
 
 Inimigos congelados, atordoados ou empurrados não ferem. Dentro do vapor, `IEnemyView.PlayerCell` é
 `null`, e todos voltam a vagar.
+
+![O jogador se esconde de dois blindados dentro do vapor](../media/images/fogbound.png)
 
 ## Justiça
 

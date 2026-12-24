@@ -24,6 +24,31 @@ This is a **didactic game**, built with the skill
   4 color themes, blast preview and a switch for motion effects.
 - **No image or sound files:** art is primitive shapes, and effects and menu music are synthesized.
 
+## Screenshots
+
+Taken from the game while the simulation bot was playing.
+
+| | |
+|---|---|
+| ![Main menu](docs/media/images/main-menu.png) | ![Live Wire: electricity runs through the water](docs/media/images/live-wire.png) |
+| ![Long Fuse: oil carries the fire](docs/media/images/long-fuse.png) | ![Meltdown: plasma goes through the metal wall](docs/media/images/meltdown.png) |
+| ![Cold Snap: a frost gust freezes and throws an enemy](docs/media/images/cold-snap.png) | ![Laboratory: a firestorm turns corners](docs/media/images/laboratory.png) |
+
+## Videos
+
+> **Note:** the videos have no sound. MonoGame does not expose the mixed audio output, so the
+> game's recorder (F3) captures only the picture.
+
+Click an image to open the video.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-201359.mp4"><img src="docs/media/images/video-first-spark.png" alt="Stage 1, First Spark: two crates, two bombs (0:20)"></a><br><sub>▶ Stage 1, First Spark: two crates, two bombs (0:20)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-201423.mp4"><img src="docs/media/images/video-infestation.png" alt="Stage 2, Infestation: both wanderers defeated (0:38)"></a><br><sub>▶ Stage 2, Infestation: both wanderers defeated (0:38)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-201506.mp4"><img src="docs/media/images/video-thin-ice.png" alt="Stage 3, Thin Ice: the ice bridge and the flame (0:21)"></a><br><sub>▶ Stage 3, Thin Ice: the ice bridge and the flame (0:21)</sub></td>
+</tr>
+</table>
+
 ## Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)

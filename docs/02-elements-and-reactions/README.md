@@ -74,6 +74,8 @@ An explosion that reaches a bomb does not explode it at once. `Bomb.Trigger` set
 * same element, or a combination: the bomb goes off as itself;
 * another pure element: `BlastCatalog.Combine` gives the mix.
 
+![Plasma: fire set off an electric bomb](../media/images/meltdown.png)
+
 Worked example with fire at (1, 1) and electric at (2, 1), dropped 0.3 s later:
 
 | Time | What happens |
@@ -113,6 +115,8 @@ so the answer tells directly which neighbor of the enemy is closer.
 
 Frozen, stunned and pushed enemies do not hurt. Inside steam, `IEnemyView.PlayerCell` is `null`, and
 every enemy goes back to wandering.
+
+![The player hides from two armored enemies inside the steam](../media/images/fogbound.png)
 
 ## Fairness
 

@@ -56,6 +56,8 @@ Add a column to the script, a `Language` to `LanguageCatalog` and, if needed, it
 3. A row in `OptionsScene`: `ChoiceItem`, `SliderItem` or `ButtonItem`.
 4. Its text.
 
+![Options](../media/images/options.png)
+
 ## Add a screen (scene)
 
 Inherit from `Scene`, override `Update` and `Draw`, and open it with `Services.Scenes.Switch(...)`.

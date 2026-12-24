@@ -17,6 +17,7 @@ Elemental Bombs is a single-player action and puzzle game in C# with MonoGame (D
 * Texts: `scripts/generate-texts.cs` generates `Content/Lang/{en,pt-BR,es,it,de}.json`; Latin-1 only. Icon: `scripts/make-icon.cs`. Release: `scripts/publish.ps1` (PowerShell 7).
 * Debug builds: F9 wins, F10 loses. All builds: F2 PNG, F3 MP4 through ffmpeg.
 * Saves: `settings.json` and `campaign.json` in the application data folder `ElementalBombs`, sanitized on load.
+* Media: screenshots in `docs/media/images/` (English, 1280x720), silent gameplay videos of stages 1 to 3 in `docs/media/videos/`.
 * Code and comments in English; human docs in en and pt-BR, plus `README.ai.md`. License: MIT.
 
 ## Content Index

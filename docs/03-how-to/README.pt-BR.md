@@ -58,6 +58,8 @@ letras em `FromCulture`. Os testes conferem se não falta nenhuma chave.
 3. Uma linha em `OptionsScene`: `ChoiceItem`, `SliderItem` ou `ButtonItem`.
 4. O texto dela.
 
+![Opções](../media/images/options.png)
+
 ## Adicionar uma tela (cena)
 
 Herde de `Scene`, sobrescreva `Update` e `Draw` e abra com `Services.Scenes.Switch(...)`. Assine

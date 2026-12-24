@@ -3,10 +3,14 @@
 
 # 4. Fases e equilíbrio
 
+![Tela da campanha](../media/images/campaign.png)
+
 ## Uma ideia por fase
 
 Uma fase é um texto mais um `RunRules`. Cada uma acrescenta uma única ideia, e a apresentação explica
 **o que** um elemento faz, nunca **onde** usá-lo: achar o lugar é o puzzle.
+
+![Apresentação de uma fase](../media/images/stage-intro.png)
 
 ## Duas soluções
 
@@ -33,6 +37,8 @@ quebrou.
 As estrelas não se somam entre partidas: a campanha guarda a melhor partida inteira. As fases abrem
 pelo **total** de estrelas, então quem travou pode voltar e melhorar outra fase.
 
+![Tela de resultado](../media/images/result.png)
+
 ## Jogo rápido
 
 `ArenaGenerator` põe paredes em células alternadas e sorteia caixas e células especiais. O acaso pode
@@ -41,6 +47,8 @@ Se falhar, outra é sorteada. Consertar a arena daria mais código e resultados 
 
 O canto inicial fica sempre livre e os inimigos começam a pelo menos 7 passos. O número da arena é a
 semente: o mesmo número, com os mesmos inimigos e caixas, dá a mesma arena.
+
+![Jogo rápido](../media/images/quick-play.png)
 
 ## O bot
 

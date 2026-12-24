@@ -3,10 +3,14 @@
 
 # 4. Stages and balance
 
+![Campaign screen](../media/images/campaign.png)
+
 ## One idea per stage
 
 A stage is text plus a `RunRules`. Each one adds a single idea, and the briefing explains **what** an
 element does, never **where** to use it: finding the place is the puzzle.
+
+![Briefing of a stage](../media/images/stage-intro.png)
 
 ## Two solutions
 
@@ -31,6 +35,8 @@ The tests replay them. If a change in the rules closes a way, the build says whi
 Stars do not add up between runs: the campaign keeps the best single run. Stages
 open with the **total** of stars, so somebody stuck can go back and polish another stage.
 
+![Result screen](../media/images/result.png)
+
 ## Quick play
 
 `ArenaGenerator` draws walls on every second cell, then crates and special cells by chance. Chance can
@@ -39,6 +45,8 @@ fails, another one is drawn. Repairing an arena would take more code and give st
 
 The start corner is always clear and enemies start at least 7 steps away. The arena number is the
 seed: the same number, enemies and crates give the same arena.
+
+![Quick play](../media/images/quick-play.png)
 
 ## The bot
 
