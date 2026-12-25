@@ -33,6 +33,7 @@
   "capture.videoSaved": "Video gespeichert",
   "capture.ffmpegMissing": "Die Aufnahme braucht installiertes ffmpeg",
   "capture.failed": "Aufnahme fehlgeschlagen",
+  "saves.temporary": "Spielstände liegen in einem temporären Ordner und können verloren gehen",
   "element.Fire": "Feuer",
   "element.Ice": "Eis",
   "element.Electric": "Strom",

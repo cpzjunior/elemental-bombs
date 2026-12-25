@@ -85,4 +85,6 @@ with wandering enemies repeatable, and what lets quick play name an arena with a
 
 `JsonFileStore<T>` keeps `settings.json` and `campaign.json` in the application data folder. Files
 can be edited by hand or come from another version, so each type has a `Sanitize` method that brings
-every value back into range. A broken file becomes a fresh start, never a crash.
+every value back into range. A broken file becomes a fresh start, never a crash. If the
+application data folder is missing or read-only, `SaveFolder` tries the home folder and then a
+temporary one, and in that last case the game shows a warning.

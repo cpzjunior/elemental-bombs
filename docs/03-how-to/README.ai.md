@@ -8,4 +8,4 @@ Add an option: property and `Sanitize` in `GameSettings`, method in `GameService
 
 Capture: F2 PNG to `Pictures/Elemental Bombs`, F3 silent MP4 to `Videos/Elemental Bombs`, home folder as fallback; 1280x720; ffmpeg on the PATH (`winget install Gyan.FFmpeg`); stop with F3 or by closing the window.
 
-Release: equal `<Version>` and `GameInfo.Version`, then `./scripts/publish.ps1` (PowerShell 7); zips and SHA-256 in `artifacts/release/<version>/`; runtimes win-x64 and linux-x64 by default.
+Release: equal `<Version>` and `GameInfo.Version`, then `./scripts/publish.ps1` (PowerShell 7.4+, copied unchanged from the skill); packages (Windows `.zip`, Linux and macOS `.tar.gz`) and SHA-256 in `artifacts/release/<version>/`; every desktop runtime by default (Windows, Linux and macOS, x64 and ARM64); tag `v<version>`. `-Web` and `-Android` need platform projects that do not exist yet.

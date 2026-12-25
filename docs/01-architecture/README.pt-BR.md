@@ -88,3 +88,5 @@ número.
 `JsonFileStore<T>` guarda `settings.json` e `campaign.json` na pasta de dados do aplicativo. Os
 arquivos podem ser editados à mão ou vir de outra versão, então cada tipo tem um método `Sanitize`
 que devolve os valores à faixa válida. Um arquivo quebrado vira um começo novo, nunca um travamento.
+Se a pasta de dados do aplicativo não existir ou não aceitar gravação, `SaveFolder` tenta a pasta do
+usuário e depois uma temporária, e nesse último caso o jogo mostra um aviso.

@@ -95,13 +95,22 @@ depurador mata o jogo e pode quebrar o arquivo.
 
 ## Publicar uma release
 
-1. Coloque a mesma versão em `<Version>` (csproj) e em `GameInfo.Version`.
-2. No PowerShell 7:
+`scripts/publish.ps1` gera os pacotes que os jogadores baixam. Ele roda no PowerShell 7.4+
+(Windows, Linux ou macOS):
 
-```powershell
-./scripts/publish.ps1
-```
+1. Mude a versão em **dois** lugares: `<Version>` no `ElementalBombs.csproj` e
+   `GameInfo.Version` (mostrada no menu). O script para se os dois não baterem.
+2. Rode `./scripts/publish.ps1` na raiz do repositório. Ele roda os testes, publica um build
+   Release autocontido por sistema (o jogador não precisa do .NET) e empacota cada um em
+   `artifacts/release/<versão>/`.
+3. Crie a tag `v<versão>` (por exemplo `v1.1.0`) no GitHub e anexe os pacotes na release.
 
-Ele roda os testes e grava um zip autocontido por sistema (`win-x64` e `linux-x64` por padrão) em
-`artifacts/release/<versão>/`, com os hashes SHA-256. Zips feitos no Windows perdem o bit de execução
-do Unix: no Linux, rode `chmod +x ElementalBombs` uma vez.
+O padrão são todos os sistemas desktop que o MonoGame suporta: Windows, Linux e macOS, cada um
+em x64 e ARM64. Escolha menos com `-Runtimes win-x64, linux-x64`. Builds Release não têm as
+teclas de debug (F9/F10). Os pacotes de Windows são `.zip`; os de Linux e macOS são `.tar.gz`,
+que guarda a permissão de executar o jogo. O build de macOS não é notarizado pela Apple, então
+na primeira abertura o jogador precisa autorizá-lo nos ajustes de privacidade e segurança do
+sistema.
+
+O script vem da skill e encontra sozinho o projeto, o nome e a versão. As opções `-Web` e
+`-Android` exigem um projeto para a plataforma, que este jogo ainda não tem.

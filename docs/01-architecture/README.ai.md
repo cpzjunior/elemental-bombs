@@ -4,4 +4,4 @@ Patterns: composition root in `ElementalBombsGame.LoadContent`; scene state mach
 
 Coordinates: Core uses cells (17x11; the center of (2,3) is (2.5,3.5)); `ArenaLayout` converts to the 1280x720 virtual screen (56 pixels per cell, origin 164,94); `Renderer` scales to the window with letterboxing.
 
-Randomness: one seeded `Random` per run; quick play arenas are generated from a number. Saves: `JsonFileStore<T>` with `Sanitize` on load; `settings.json` (`GameSettings`, `QuickPlaySettings`) and `campaign.json` (`CampaignProgress`).
+Randomness: one seeded `Random` per run; quick play arenas are generated from a number. Saves: `JsonFileStore<T>` with `Sanitize` on load; `settings.json` (`GameSettings`, `QuickPlaySettings`) and `campaign.json` (`CampaignProgress`), in the folder chosen by `SaveFolder.Find` (application data, home, temporary with the `saves.temporary` warning).

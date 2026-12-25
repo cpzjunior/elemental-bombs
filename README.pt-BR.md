@@ -115,7 +115,7 @@ e **documentação XML obrigatória** em todo membro público.
 
 ## Release
 
-`scripts/publish.ps1` roda os testes e gera um zip autocontido por sistema em
+`scripts/publish.ps1` roda os testes e gera um pacote autocontido por sistema em
 `artifacts/release/<versão>/` ([detalhes](docs/03-how-to/README.pt-BR.md#publicar-uma-release)).
 
 ## Contribuição e licença
