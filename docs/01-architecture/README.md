@@ -23,6 +23,7 @@ MonoGame is the web framework: useful, replaceable and kept outside.
 | `Scenes/` | One class per screen; connects everything | All |
 | `Rendering/` | Primitives, art, layout, capture | Core, MonoGame |
 | `Input/` | Devices turned into commands | Core, MonoGame |
+| `Platform/` | What changes between desktop, browser and Android | MonoGame |
 | `Audio/` | Synthesizer and playback | MonoGame |
 | `UI/`, `Localization/`, `Settings/` | Menus, texts, saved preferences | Core, MonoGame |
 
@@ -64,6 +65,26 @@ menu. Nobody can change the rules in the middle of a run by accident.
 Enemies receive an `IEnemyView`, not the whole `StageRun`. It answers four questions, and one of
 them, "where is the player?", may answer `null`. Steam hides the player in a single line of code, and
 no enemy can cheat by reading something else.
+
+## One game, several platforms
+
+`Platform/IGamePlatform.cs` lists everything that changes between systems: where the saves go,
+whether the game can quit, whether it runs in a window, whether a finger is the usual control.
+Scenes ask it questions ("can I quit?") and never check which system they run on.
+
+| Project | Platform class | Saves | Left out |
+|---|---|---|---|
+| `src/ElementalBombs` | `DesktopPlatform` | Files | — |
+| `src/ElementalBombs.Web` | `WebPlatform` | The browser's `localStorage` | Captures, "Quit" |
+| `src/ElementalBombs.Android` | `AndroidPlatform` | Files of the app | Captures, window options |
+
+The web and Android projects include the source files of the desktop project, instead of
+referencing a library, because each one compiles against a different MonoGame package.
+
+Touch follows the same idea: `TouchStick` turns a finger into a direction and knows nothing about
+bombs, `TouchLayout` says where each button is for both the drawing and the input, and
+`PlayerController` puts them in the same `RunCommand` as the keyboard. The stick has no fixed place:
+its center is wherever the thumb lands, because nobody looks at their thumb while running.
 
 ## Coordinates
 

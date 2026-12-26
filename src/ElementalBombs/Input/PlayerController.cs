@@ -1,6 +1,9 @@
+using System;
 using ElementalBombs.Core;
 using ElementalBombs.Core.Blasts;
 using ElementalBombs.Core.Controllers;
+using ElementalBombs.Rendering;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using NVector2 = System.Numerics.Vector2;
 
@@ -17,6 +20,9 @@ public sealed class PlayerController : IPlayerController
 
     private readonly InputState _input;
 
+    /// <summary>The stick for a finger, public because it is also drawn.</summary>
+    public TouchStick Stick { get; } = new(TouchLayout.IsOnStickSide);
+
     /// <summary>Creates the controller.</summary>
     /// <param name="input">Shared input snapshot.</param>
     public PlayerController(InputState input)
@@ -26,17 +32,19 @@ public sealed class PlayerController : IPlayerController
 
     /// <summary>Translation key of the line that explains the controls.</summary>
     /// <param name="input">Shared input snapshot.</param>
-    public static string HelpKey(InputState input) => input.IsGamePadConnected ? "controls.gamepad" : "controls.keyboard";
+    public static string HelpKey(InputState input) => input.UsingTouch ? "controls.touch" : input.IsGamePadConnected ? "controls.gamepad" : "controls.keyboard";
 
     /// <inheritdoc />
     public RunCommand GetCommand(StageRun run, float deltaSeconds) => new(
         Movement(),
-        DropBomb: _input.Pressed(Keys.Space) || _input.Pressed(Buttons.A),
-        Select: DirectChoice(),
+        DropBomb: _input.Pressed(Keys.Space) || _input.Pressed(Buttons.A) || Tapped(TouchLayout.IsOnBomb),
+        Select: DirectChoice() ?? TappedElement(),
         Cycle: Cycle());
 
     private NVector2 Movement()
     {
+        // Read every frame, even with a key down, or the stick would miss a finger that leaves.
+        var finger = Stick.Read(_input.Touches);
         var direction = NVector2.Zero;
         if (_input.IsDown(Keys.W) || _input.IsDown(Keys.Up) || _input.IsDown(Buttons.DPadUp))
         {
@@ -61,6 +69,11 @@ public sealed class PlayerController : IPlayerController
         if (direction != NVector2.Zero)
         {
             return direction;
+        }
+
+        if (finger != Vector2.Zero)
+        {
+            return new NVector2(finger.X, finger.Y);
         }
 
         // Stick Y is positive when pushed up; screen Y grows downward.
@@ -97,5 +110,31 @@ public sealed class PlayerController : IPlayerController
         }
 
         return _input.Pressed(Keys.E) || _input.Pressed(Buttons.RightShoulder) ? 1 : 0;
+    }
+
+    private Element? TappedElement()
+    {
+        foreach (var touch in _input.Touches)
+        {
+            if (touch.Started && TouchLayout.SlotAt(touch.Position) is { } index)
+            {
+                return Enum.GetValues<Element>()[index];
+            }
+        }
+
+        return null;
+    }
+
+    private bool Tapped(Func<Vector2, bool> isOnButton)
+    {
+        foreach (var touch in _input.Touches)
+        {
+            if (touch.Started && isOnButton(touch.Position))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

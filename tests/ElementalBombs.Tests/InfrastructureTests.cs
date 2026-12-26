@@ -168,7 +168,7 @@ public class LocalizationTests
         // Key, widest it may be and size it is drawn with.
         var limits = new (string Key, float Width, float Scale)[]
         {
-            ("controls.keyboard", 1260f, 0.7f), ("controls.gamepad", 1260f, 0.7f), ("menu.hint", 1260f, 0.7f),
+            ("controls.keyboard", 1260f, 0.7f), ("controls.gamepad", 1260f, 0.7f), ("menu.hint", 1260f, 0.7f), ("controls.touch", 880f, 0.7f), ("menu.hint.touch", 1260f, 0.7f),
             ("goal.enemies", 960f, 0.68f), ("intro.stars", 960f, 0.6f), ("campaign.par", 400f, 0.6f), ("campaign.best", 400f, 0.6f),
             ("result.star.time", 260f, 0.55f), ("result.star.bombs", 260f, 0.55f), ("options.blastPreview.help", 1260f, 0.7f), ("options.visualEffects.help", 1260f, 0.7f),
         };
@@ -231,8 +231,10 @@ public class JsonFileStoreTests : IDisposable
 
     private string FilePath(string name) => Path.Combine(_directory, name);
 
+    private FileSaves Storage() => new(new SaveFolder(_directory, IsTemporary: false));
+
     private JsonFileStore<GameSettings> SettingsStore() =>
-        new(FilePath("settings.json"), settings => settings.Sanitize(LanguageCatalog.Codes));
+        new(Storage(), "settings.json", settings => settings.Sanitize(LanguageCatalog.Codes));
 
     public void Dispose()
     {
@@ -309,9 +311,38 @@ public class JsonFileStoreTests : IDisposable
     }
 
     [Fact]
+    public void Saves_of_version_1_1_still_load()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(FilePath("settings.json"), """
+            {
+              "Language": "pt-BR", "MasterVolume": 80, "MusicVolume": 60, "SfxVolume": 80, "Fullscreen": true,
+              "Theme": "Sunset", "VisualEffects": true, "BlastPreview": false,
+              "QuickPlay": { "Enemies": "Easy", "Crates": "Normal", "Range": 3, "Lives": 2, "Arena": 42 }
+            }
+            """);
+        File.WriteAllText(FilePath("campaign.json"), """
+            {
+              "Records": { "FirstSpark": { "Stars": 3, "BestSeconds": 21.5, "FewestBombs": 2, "Clears": 1, "Attempts": 2 } },
+              "Discovered": [ "Steam", "Firestorm" ], "TotalStars": 3
+            }
+            """);
+
+        var settings = SettingsStore().Load();
+        var campaign = new JsonFileStore<CampaignProgress>(Storage(), "campaign.json", progress => progress.Sanitize()).Load();
+
+        Assert.Equal(ThemeId.Sunset, settings.Theme);
+        Assert.False(settings.BlastPreview);
+        Assert.Equal(42, settings.QuickPlay.Arena);
+        Assert.Equal(3, campaign.TotalStars);
+        Assert.Equal(21.5f, campaign.RecordOf(StageId.FirstSpark).BestSeconds);
+        Assert.Equal(new[] { BlastKind.Steam, BlastKind.Firestorm }, campaign.Discovered);
+    }
+
+    [Fact]
     public void Campaign_round_trips()
     {
-        var store = new JsonFileStore<CampaignProgress>(FilePath("campaign.json"), campaign => campaign.Sanitize());
+        var store = new JsonFileStore<CampaignProgress>(Storage(), "campaign.json", campaign => campaign.Sanitize());
         var campaign = new CampaignProgress();
         campaign.Record(StageId.FirstSpark, new RunResult(true, 20f, 4, 1, 30f, 2));
         campaign.Discover(BlastKind.Plasma);
@@ -374,7 +405,7 @@ public class SaveFolderTests : IDisposable
     public void Without_any_place_saves_are_temporary_but_still_work()
     {
         var folder = SaveFolder.Choose(new[] { () => string.Empty }, Place("temporary"));
-        var store = new JsonFileStore<GameSettings>(folder.PathOf("settings.json"));
+        var store = new JsonFileStore<GameSettings>(new FileSaves(folder), "settings.json");
 
         store.Save(new GameSettings { MusicVolume = 10 });
 

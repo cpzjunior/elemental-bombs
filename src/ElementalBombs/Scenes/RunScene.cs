@@ -5,7 +5,6 @@ using ElementalBombs.Audio;
 using ElementalBombs.Core;
 using ElementalBombs.Core.Arena;
 using ElementalBombs.Core.Blasts;
-using ElementalBombs.Core.Controllers;
 using ElementalBombs.Core.Enemies;
 using ElementalBombs.Core.Events;
 using ElementalBombs.Core.Stages;
@@ -29,7 +28,7 @@ public sealed class RunScene : Scene
     private readonly EventBus _events = new();
     private readonly StageRun _run;
     private readonly ArenaPalette _palette;
-    private readonly IPlayerController _controller;
+    private readonly PlayerController _controller;
     private readonly Menu _pauseMenu;
     private readonly RunEffects _effects = new();
     private readonly List<IDisposable> _subscriptions = new();
@@ -138,11 +137,9 @@ public sealed class RunScene : Scene
 
         if (!_run.IsOver)
         {
-            if (Input.Pause)
+            if (Input.Pause || Input.Touches.Any(touch => touch.Started && TouchLayout.IsOnPause(touch.Position)))
             {
-                _paused = true;
-                _pauseMenu.Select(0);
-                Services.Audio.Play(SoundCue.MenuBack);
+                Pause();
                 return;
             }
 
@@ -213,7 +210,7 @@ public sealed class RunScene : Scene
         _effects.DrawParticles(renderer);
         ArenaArt.DrawSteam(renderer, _run, _time, shake);
         _effects.DrawTexts(renderer);
-        RunHud.Draw(renderer, Text, _run, _setup, Services.Campaign, _time);
+        RunHud.Draw(renderer, Text, _run, _setup, Services.Campaign, _time, Input.UsingTouch ? _controller.Stick : null);
         DrawMessages(renderer);
 
         if (GameInfo.IsDebugBuild)
@@ -231,6 +228,19 @@ public sealed class RunScene : Scene
     }
 
     private Theme Theme => Services.Renderer.Theme;
+
+    /// <summary>Opens the pause menu, unless the run is over or already paused.</summary>
+    public void Pause()
+    {
+        if (_paused || _run.IsOver)
+        {
+            return;
+        }
+
+        _paused = true;
+        _pauseMenu.Select(0);
+        Services.Audio.Play(SoundCue.MenuBack);
+    }
 
     /// <summary>A crate on its way: the rules move it at once, the eye needs a moment.</summary>
     private readonly record struct SlidingCrate(Cell From, Cell To, float Start)

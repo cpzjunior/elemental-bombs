@@ -53,8 +53,16 @@ Clique em uma imagem para abrir o vídeo.
 
 ## Requisitos
 
-- [SDK do .NET 10](https://dotnet.microsoft.com/download)
-- Windows, Linux ou macOS (MonoGame DesktopGL)
+O jogo de desktop só precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download). As outras
+versões são opcionais:
+
+| Versão | Projeto | MonoGame | O que instalar além do .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/ElementalBombs` | DesktopGL 3.8.6.1 | Nada |
+| Navegador | `src/ElementalBombs.Web` | WebGL2 3.8.7-preview.1 (uma prévia) | Workload `wasm-tools` |
+| Android 9 ou mais novo | `src/ElementalBombs.Android` | Android 3.8.6.1 | Workload `android`, Android SDK e um JDK |
+
+Os comandos estão em [Gerar as versões de navegador e Android](docs/03-how-to/README.pt-BR.md#gerar-as-versões-de-navegador-e-android).
 
 ## Executar
 
@@ -68,18 +76,19 @@ compila as fontes.
 
 ## Como jogar
 
-| | Teclado | Controle |
-|---|---|---|
-| Mover | Setas ou WASD | Analógico esquerdo ou direcional |
-| Soltar bomba | Espaço | A |
-| Escolher o elemento | 1-4, Q/E | LB/RB |
-| Reiniciar a fase | R | Y |
-| Pausa | Esc ou P | Start |
-| Tela cheia | F11 ou Alt+Enter | |
-| Screenshot | F2 | |
-| Gravar vídeo (precisa do ffmpeg) | F3 | |
+| | Teclado | Controle | Toque |
+|---|---|---|---|
+| Mover | Setas ou WASD | Analógico esquerdo ou direcional | Polegar esquerdo, em qualquer ponto da metade esquerda |
+| Soltar bomba | Espaço | A | Botão redondo à direita |
+| Escolher o elemento | 1-4, Q/E | LB/RB | Toque no elemento |
+| Reiniciar a fase | R | Y | Menu de pausa |
+| Pausa | Esc ou P | Start | Botão no canto |
+| Tela cheia | F11 ou Alt+Enter | | |
+| Screenshot | F2 | | |
+| Gravar vídeo (precisa do ffmpeg) | F3 | | |
 
-Teclado e controle funcionam ao mesmo tempo. Em builds Debug, **F9** vence e **F10** perde a fase
+Todos os dispositivos funcionam ao mesmo tempo. Com o dedo, os elementos passam para o lado
+direito, junto do botão da bomba, e os menus têm um direcional, um **OK** e um **X** (voltar) na tela. Em builds Debug, **F9** vence e **F10** perde a fase
 na hora.
 
 | Bomba | Arena | Inimigos |

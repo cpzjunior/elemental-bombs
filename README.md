@@ -51,8 +51,16 @@ Click an image to open the video.
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Windows, Linux or macOS (MonoGame DesktopGL)
+The desktop game only needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). The other
+versions are optional:
+
+| Version | Project | MonoGame | Install besides .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/ElementalBombs` | DesktopGL 3.8.6.1 | Nothing |
+| Browser | `src/ElementalBombs.Web` | WebGL2 3.8.7-preview.1 (a preview) | `wasm-tools` workload |
+| Android 9 or newer | `src/ElementalBombs.Android` | Android 3.8.6.1 | `android` workload, Android SDK and a JDK |
+
+The commands are in [Build the browser and Android versions](docs/03-how-to/README.md#build-the-browser-and-android-versions).
 
 ## Run
 
@@ -66,18 +74,19 @@ fonts.
 
 ## How to play
 
-| | Keyboard | Gamepad |
-|---|---|---|
-| Move | Arrows or WASD | Left stick or D-pad |
-| Drop a bomb | Space | A |
-| Choose the element | 1-4, Q/E | LB/RB |
-| Restart the stage | R | Y |
-| Pause | Esc or P | Start |
-| Fullscreen | F11 or Alt+Enter | |
-| Screenshot | F2 | |
-| Record video (needs ffmpeg) | F3 | |
+| | Keyboard | Gamepad | Touch |
+|---|---|---|---|
+| Move | Arrows or WASD | Left stick or D-pad | Left thumb, anywhere on the left half |
+| Drop a bomb | Space | A | Round button at the right |
+| Choose the element | 1-4, Q/E | LB/RB | Tap the element |
+| Restart the stage | R | Y | Pause menu |
+| Pause | Esc or P | Start | Button in the corner |
+| Fullscreen | F11 or Alt+Enter | | |
+| Screenshot | F2 | | |
+| Record video (needs ffmpeg) | F3 | | |
 
-Keyboard and gamepad work at the same time. In Debug builds, **F9** wins and **F10** loses the
+Every device works at the same time. With a finger, the elements move to the right side, next to
+the bomb button, and the menus have a directional pad, an **OK** and an **X** (back) on the screen. In Debug builds, **F9** wins and **F10** loses the
 stage at once.
 
 | Bomb | Arena | Enemies |

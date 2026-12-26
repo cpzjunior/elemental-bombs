@@ -42,6 +42,9 @@ public sealed class QuickPlayScene : Scene
     public override void Update(float deltaSeconds)
     {
         Services.Backdrop.Update(deltaSeconds);
+
+        // Narrower with a finger, to leave the sides to its buttons.
+        _menu.Width = Input.UsingTouch ? 860f : 960f;
         _menu.Update(Input, Services.Audio);
     }
 
@@ -52,7 +55,7 @@ public sealed class QuickPlayScene : Scene
         ScreenDrawing.DrawTitle(renderer, Text.Get("quick.title"), 46f);
         _menu.Draw(renderer);
         renderer.DrawWrapped(renderer.UiFont, Text.Get(HelpKeys[_menu.SelectedIndex]), 640f, 560f, 1000f, renderer.Theme.TextDim, 0.68f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     private string Number(int value) => value.ToString(Text.Culture);

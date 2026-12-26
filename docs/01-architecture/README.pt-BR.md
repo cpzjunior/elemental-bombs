@@ -23,6 +23,7 @@ o MonoGame é o framework web. Útil, substituível e mantido do lado de fora.
 | `Scenes/` | Uma classe por tela; conecta tudo | Todas |
 | `Rendering/` | Primitivas, arte, layout, captura | Core, MonoGame |
 | `Input/` | Dispositivos transformados em comandos | Core, MonoGame |
+| `Platform/` | O que muda entre desktop, navegador e Android | MonoGame |
 | `Audio/` | Sintetizador e reprodução | MonoGame |
 | `UI/`, `Localization/`, `Settings/` | Menus, textos, preferências salvas | Core, MonoGame |
 
@@ -65,6 +66,26 @@ menu. Ninguém muda as regras no meio da partida por acidente.
 Inimigos recebem um `IEnemyView`, não o `StageRun` inteiro. Ele responde quatro perguntas, e uma
 delas, "onde está o jogador?", pode responder `null`. O vapor esconde o jogador em uma única linha de
 código, e nenhum inimigo trapaceia lendo outra coisa.
+
+## Um jogo, várias plataformas
+
+`Platform/IGamePlatform.cs` lista tudo o que muda entre os sistemas: onde ficam os saves, se o
+jogo pode fechar, se ele roda em uma janela, se o dedo é o controle habitual. As cenas fazem
+perguntas ("posso sair?") e nunca verificam em que sistema estão.
+
+| Projeto | Classe de plataforma | Saves | Fica de fora |
+|---|---|---|---|
+| `src/ElementalBombs` | `DesktopPlatform` | Arquivos | — |
+| `src/ElementalBombs.Web` | `WebPlatform` | `localStorage` do navegador | Capturas, "Sair" |
+| `src/ElementalBombs.Android` | `AndroidPlatform` | Arquivos do aplicativo | Capturas, opções de janela |
+
+Os projetos web e Android incluem os arquivos do projeto de desktop, em vez de referenciar uma
+biblioteca, porque cada um compila com um pacote diferente do MonoGame.
+
+O toque segue a mesma ideia: `TouchStick` transforma um dedo em direção e não sabe nada de bombas,
+`TouchLayout` diz onde fica cada botão, tanto para o desenho quanto para a entrada, e
+`PlayerController` os coloca no mesmo `RunCommand` do teclado. O direcional não tem lugar fixo: o
+centro é onde o polegar encosta, porque ninguém olha para o polegar enquanto corre.
 
 ## Coordenadas
 

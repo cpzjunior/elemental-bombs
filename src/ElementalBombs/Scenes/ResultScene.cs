@@ -92,7 +92,7 @@ public sealed class ResultScene : Scene
         renderer.DrawText(font, detail, new Vector2(640f, 356f), theme.Text, TextAlign.Center, 0.7f);
         DrawNews(renderer);
         _menu.Draw(renderer);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>

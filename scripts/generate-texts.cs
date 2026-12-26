@@ -26,7 +26,11 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
     ("menu.quickPlay", "Quick play", "Jogo rápido", "Partida rápida", "Partita veloce", "Schnelles Spiel"),
     ("menu.options", "Options", "Opções", "Opciones", "Opzioni", "Optionen"),
     ("menu.quit", "Quit", "Sair", "Salir", "Esci", "Beenden"),
+    ("quit.confirm", "Quit the game?", "Sair do jogo?", "¿Salir del juego?", "Uscire dal gioco?", "Spiel beenden?"),
+    ("quit.yes", "Yes, quit", "Sim, sair", "Sí, salir", "Sì, esci", "Ja, beenden"),
+    ("quit.no", "Cancel", "Cancelar", "Cancelar", "Annulla", "Abbrechen"),
     ("menu.hint", "Arrows: navigate  ·  Enter: select  ·  Esc: back", "Setas: navegar  ·  Enter: escolher  ·  Esc: voltar", "Flechas: navegar  ·  Enter: elegir  ·  Esc: volver", "Frecce: naviga  ·  Invio: scegli  ·  Esc: indietro", "Pfeile: wählen  ·  Enter: bestätigen  ·  Esc: zurück"),
+    ("menu.hint.touch", "Tap: select  ·  Tap again or OK: confirm", "Toque: selecionar  ·  Toque de novo ou OK: confirmar", "Toque: seleccionar  ·  Otro toque u OK: confirmar", "Tocco: seleziona  ·  Altro tocco o OK: conferma", "Tippen: auswählen  ·  Nochmal oder OK: bestätigen"),
 
     // Options.
     ("options.title", "Options", "Opções", "Opciones", "Opzioni", "Optionen"),
@@ -52,6 +56,7 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
 
     ("controls.keyboard", "Arrows/WASD: move  ·  Space: bomb  ·  1-4, Q/E: element  ·  R: restart  ·  Esc: pause", "Setas: mover  ·  Espaço: bomba  ·  1-4, Q/E: elemento  ·  R: reiniciar  ·  Esc: pausa", "Flechas: mover  ·  Espacio: bomba  ·  1-4, Q/E: elemento  ·  R: repetir  ·  Esc: pausa", "Frecce/WASD: muovi  ·  Spazio: bomba  ·  1-4, Q/E: elemento  ·  R: riprova  ·  Esc: pausa", "Pfeile: laufen  ·  Leertaste: Bombe  ·  1-4, Q/E: Element  ·  R: Neustart  ·  Esc: Pause"),
     ("controls.gamepad", "Stick or D-pad: move  ·  A: bomb  ·  LB/RB: element  ·  Y: restart  ·  Start: pause", "Analógico: mover  ·  A: bomba  ·  LB/RB: elemento  ·  Y: repetir  ·  Start: pausa", "Stick o cruceta: mover  ·  A: bomba  ·  LB/RB: elemento  ·  Y: reiniciar  ·  Start: pausa", "Levetta o croce: muovi  ·  A: bomba  ·  LB/RB: elemento  ·  Y: ricomincia  ·  Start: pausa", "Stick/Steuerkreuz: laufen  ·  A: Bombe  ·  LB/RB: Element  ·  Y: Neustart  ·  Start: Pause"),
+    ("controls.touch", "Left thumb: move  ·  Right: bomb and element", "Polegar esquerdo: mover  ·  Direito: bomba e elemento", "Pulgar izquierdo: mover  ·  Derecho: bomba y elemento", "Pollice sinistro: muovi  ·  Destro: bomba ed elemento", "Linker Daumen: laufen  ·  Rechter: Bombe und Element"),
 
     // Screenshot and video capture (F2, F3).
     ("capture.screenshotSaved", "Screenshot saved", "Captura de tela salva", "Captura guardada", "Screenshot salvato", "Screenshot gespeichert"),
@@ -100,6 +105,7 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
     ("campaign.locked.help.one", "Collect 1 star to open this stage.", "Consiga 1 estrela para abrir esta fase.", "Consigue 1 estrella para abrir este nivel.", "Ottieni 1 stella per aprire questo livello.", "Hole 1 Stern, um dieses Level zu öffnen."),
     ("campaign.reset", "Reset progress", "Apagar progresso", "Borrar progreso", "Azzera progressi", "Fortschritt löschen"),
     ("campaign.resetConfirm", "Press again to erase", "Aperte de novo para apagar", "Pulsa otra vez para borrar", "Premi di nuovo per azzerare", "Nochmal drücken zum Löschen"),
+    ("campaign.resetConfirm.touch", "OK again to erase", "OK de novo para apagar", "OK otra vez para borrar", "OK di nuovo per azzerare", "Nochmal OK zum Löschen"),
     ("campaign.reset.help", "Erases stars, records and discovered combinations.", "Apaga estrelas, recordes e combinações descobertas.", "Borra estrellas, récords y combinaciones descubiertas.", "Cancella stelle, record e combinazioni scoperte.", "Löscht Sterne, Rekorde und entdeckte Kombinationen."),
     ("campaign.back", "Back", "Voltar", "Volver", "Indietro", "Zurück"),
 

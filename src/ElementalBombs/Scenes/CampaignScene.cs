@@ -46,7 +46,7 @@ public sealed class CampaignScene : Scene
         }
 
         _menu.Add(new ButtonItem(
-            () => Text.Get(_resetConfirm > 0f ? "campaign.resetConfirm" : "campaign.reset"),
+            () => _resetConfirm > 0f ? Services.Hint("campaign.resetConfirm") : Text.Get("campaign.reset"),
             Reset));
         _menu.Add(new ButtonItem(() => Text.Get("campaign.back"), GoBack));
 
@@ -73,6 +73,12 @@ public sealed class CampaignScene : Scene
     {
         _resetConfirm = MathF.Max(0f, _resetConfirm - deltaSeconds);
         Services.Backdrop.Update(deltaSeconds);
+
+        // Everything moves to the middle with a finger, to leave the sides to its buttons.
+        var touch = Input.UsingTouch;
+        _menu.CenterX = touch ? 446f : 400f;
+        _menu.Width = touch ? 472f : RowWidth;
+        _menu.TextScale = touch ? 0.6f : RowTextScale;
         _menu.Update(Input, Services.Audio);
     }
 
@@ -87,24 +93,33 @@ public sealed class CampaignScene : Scene
         for (var i = 0; i < StageCatalog.All.Count; i++)
         {
             var stage = StageCatalog.All[i];
+            var y = MenuTop + i * RowHeight + (RowHeight - 8f) / 2f;
+            var right = _menu.CenterX + _menu.Width / 2f;
             if (!Services.Campaign.IsUnlocked(stage.Id))
             {
+                if (Input.UsingTouch)
+                {
+                    ScreenDrawing.DrawStar(renderer, new Vector2(right - 34f, y), 10f, renderer.Theme.TextDim);
+                }
+
                 continue;
             }
 
-            var y = MenuTop + i * RowHeight + (RowHeight - 8f) / 2f;
-            ScreenDrawing.DrawStarRow(renderer, new Vector2(650f, y), Services.Campaign.RecordOf(stage.Id).Stars, StageCatalog.StarsPerStage, 10f);
+            ScreenDrawing.DrawStarRow(renderer, new Vector2(right - 70f, y), Services.Campaign.RecordOf(stage.Id).Stars, StageCatalog.StarsPerStage, 10f);
         }
 
         DrawPanel(renderer);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>The right-hand panel: what the highlighted stage is about, and its records.</summary>
     private void DrawPanel(Renderer renderer)
     {
         var theme = renderer.Theme;
-        var panel = new Rectangle(830, 100, 420, 540);
+        var panel = Input.UsingTouch ? new Rectangle(696, 100, 374, 540) : new Rectangle(830, 100, 420, 540);
+
+        // The same lines in a narrower panel, so the texts shrink with it.
+        var fit = panel.Width / 420f;
         renderer.FillRect(panel, theme.Panel * 0.85f);
         renderer.DrawRectOutline(panel, theme.Line, 2);
 
@@ -116,29 +131,29 @@ public sealed class CampaignScene : Scene
         var index = _menu.SelectedIndex;
         if (index >= StageCatalog.All.Count)
         {
-            renderer.DrawWrapped(font, Text.Get(index == StageCatalog.All.Count ? "campaign.reset.help" : "campaign.help"), centerX, 210f, 380f, theme.TextDim, 0.7f);
+            renderer.DrawWrapped(font, Text.Get(index == StageCatalog.All.Count ? "campaign.reset.help" : "campaign.help"), centerX, 210f, 380f * fit, theme.TextDim, 0.7f * fit);
             return;
         }
 
         var stage = StageCatalog.All[index];
-        renderer.DrawText(font, StageName(stage.Id), new Vector2(centerX, 190f), theme.Accent, TextAlign.Center, 0.9f);
+        renderer.DrawText(font, StageName(stage.Id), new Vector2(centerX, 190f), theme.Accent, TextAlign.Center, 0.9f * fit);
         if (!Services.Campaign.IsUnlocked(stage.Id))
         {
             var text = Text.Format(StarsKey("campaign.locked.help", stage.StarsToUnlock), stage.StarsToUnlock);
-            renderer.DrawWrapped(font, text, centerX, 250f, 380f, theme.TextDim, 0.7f);
+            renderer.DrawWrapped(font, text, centerX, 250f, 380f * fit, theme.TextDim, 0.7f * fit);
             return;
         }
 
-        var height = renderer.DrawWrapped(font, Text.Get($"stage.{stage.Id}.description"), centerX, 236f, 380f, theme.Text, 0.68f);
+        var height = renderer.DrawWrapped(font, Text.Get($"stage.{stage.Id}.description"), centerX, 236f, 380f * fit, theme.Text, 0.68f * fit);
         var record = Services.Campaign.RecordOf(stage.Id);
         var y = 256f + height;
-        renderer.DrawText(font, Text.Format("campaign.par", ScreenDrawing.Clock(stage.Rules.ParSeconds), stage.Rules.ParBombs), new Vector2(centerX, y), theme.TextDim, TextAlign.Center, 0.6f);
+        renderer.DrawText(font, Text.Format("campaign.par", ScreenDrawing.Clock(stage.Rules.ParSeconds), stage.Rules.ParBombs), new Vector2(centerX, y), theme.TextDim, TextAlign.Center, 0.6f * fit);
         if (record.Clears > 0)
         {
-            renderer.DrawText(font, Text.Format("campaign.best", ScreenDrawing.Clock(record.BestSeconds), record.FewestBombs), new Vector2(centerX, y + 34f), theme.Text, TextAlign.Center, 0.6f);
+            renderer.DrawText(font, Text.Format("campaign.best", ScreenDrawing.Clock(record.BestSeconds), record.FewestBombs), new Vector2(centerX, y + 34f), theme.Text, TextAlign.Center, 0.6f * fit);
         }
 
-        ScreenDrawing.DrawArena(renderer, stage, new Vector2(centerX, 506f), 22f);
+        ScreenDrawing.DrawArena(renderer, stage, new Vector2(centerX, 506f), 22f * fit);
     }
 
     /// <summary>Number and name of a stage. Locked ones show theirs too, so the player knows what comes next.</summary>
@@ -148,7 +163,13 @@ public sealed class CampaignScene : Scene
     private string StageStatus(StageId id)
     {
         var needed = StageCatalog.Get(id).StarsToUnlock;
-        return Services.Campaign.IsUnlocked(id) ? string.Empty : Text.Format(StarsKey("campaign.needs", needed), needed);
+        if (Services.Campaign.IsUnlocked(id))
+        {
+            return string.Empty;
+        }
+
+        // The rows are narrower with a finger: a number and a drawn star say the same. The spaces are for the star.
+        return Input.UsingTouch ? needed.ToString(Text.Culture) + "  " : Text.Format(StarsKey("campaign.needs", needed), needed);
     }
 
     /// <summary>
